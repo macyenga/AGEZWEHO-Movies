@@ -20,8 +20,8 @@ import {
   buildMovieEditorialGuide,
   classifyExternalLinkAttribution,
   buildMovieFaqs,
-  buildMovieFaqJsonLd,
 } from '../../lib/editorial';
+import { buildMovieSeoMetadata, resolveSiteBaseUrl } from '../../lib/movie-seo';
 import MovieFaqSection from '../../components/MovieFaqSection';
 import WatchProgressBar from '../../components/WatchProgressBar';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -31,7 +31,6 @@ import {
   HelpCircle, Eye, Globe, Subtitles, Languages, BookOpen, ShieldCheck,
 } from 'lucide-react';
 
-const SITE_URL = 'https://agasobanuye.rw';
 const GOLD = 'var(--gold)';
 const GOLD_LIGHT = 'var(--gold2)';
 
@@ -53,7 +52,7 @@ const OFFICIAL_PLATFORMS = [
   { name: 'MX Player', color: '#FF6C00', url: 'https://www.mxplayer.in/search?query=' },
 ];
 
-export default function MovieDetail({ movie }) {
+export default function MovieDetail({ movie, siteUrl }) {
   const playableSources = useMemo(() => resolvePreviewSourcesWithTrailerFallback(movie), [movie]);
   const subtitleTracks = useMemo(
     () => normalizeSubtitles(movie?.subtitles, movie?.subtitle_url, movie?.language || 'Kinyarwanda'),
@@ -61,7 +60,6 @@ export default function MovieDetail({ movie }) {
   );
   const editorialGuide = useMemo(() => buildMovieEditorialGuide(movie), [movie]);
   const movieFaqs = useMemo(() => buildMovieFaqs(movie), [movie]);
-  const movieFaqJsonLd = useMemo(() => buildMovieFaqJsonLd(movie), [movie]);
 
   const [copiedShare, setCopiedShare] = useState(false);
   const [showInlinePlayer, setShowInlinePlayer] = useState(playableSources.length > 0);
@@ -115,8 +113,21 @@ export default function MovieDetail({ movie }) {
   }, [movie?.id, movie?.genre, movie?.title]);
 
   if (!movie) {
+    const notFoundSeo = buildMovieSeoMetadata(null, { mode: 'detail' });
     return (
       <div className="min-h-screen flex items-center justify-center bg-deep">
+        <SEOHead
+          title={notFoundSeo.title}
+          description={notFoundSeo.description}
+          keywords={notFoundSeo.keywords}
+          ogTitle={notFoundSeo.ogTitle}
+          ogDescription={notFoundSeo.ogDescription}
+          ogImage={notFoundSeo.ogImage}
+          ogImageAlt={notFoundSeo.ogImageAlt}
+          ogType={notFoundSeo.ogType}
+          canonical={notFoundSeo.canonical}
+          noIndex={notFoundSeo.noIndex}
+        />
         <CinematicBackground />
         <div className="text-center z-10 px-6">
           <h1 className="font-cinzel text-2xl mb-4" style={{ fontFamily: 'Cinzel, serif', color: GOLD_LIGHT }}>
@@ -135,7 +146,6 @@ export default function MovieDetail({ movie }) {
 
   const links = Array.isArray(movie.links) ? movie.links : [];
   const watchLinks = Array.isArray(movie.watch_links) ? movie.watch_links : [];
-  const pageUrl = `${SITE_URL}/movies/${movie.id}`;
   const primaryWatch = watchLinks[0];
   const primaryDownload = links[0];
   const ratingValue = Number.parseFloat(movie.rating);
@@ -144,11 +154,8 @@ export default function MovieDetail({ movie }) {
   const viewBonus = movie.status === 'approved' ? calculateMovieViewBonus(viewCount) : 0;
   const totalCreatorEarnings = tipEarnings + viewBonus;
 
-  const seoTitle = `${movie.title} ${movie.year || ''} - Agasobanuye Watch, Download | Agasobanuye.rw`;
-  const seoDescription =
-    movie.overview ||
-    `Watch and download ${movie.title} — Agasobanuye — on Agasobanuye.rw, Rwanda's home for Agasobanuye entertainment, Rocky 2026, Sankara 2026, Agent Kim, Gashya 2026 Netflix and more.`;
-  const seoKeywords = `${movie.title} download, ${movie.title} ${movie.year || ''}, agasobanuye, agasobanuye rocky 2026, agasobanuye sankara 2026, agasobanuye agent kim, agasobanuye gashya 2026 netflix, agasobanuye by rocky kimomo, ${movie.title} 1080p download, ${movie.title} 4k download, ${movie.title} netflix, ${movie.genre || ''} movies download free`;
+  const seo = buildMovieSeoMetadata(movie, { mode: 'detail', baseUrl: siteUrl });
+  const pageUrl = seo.canonical;
   const shareText = `${movie.title} on Agasobanuye.rw`;
 
   const copyShare = () => {
@@ -157,72 +164,23 @@ export default function MovieDetail({ movie }) {
     setTimeout(() => setCopiedShare(false), 1800);
   };
 
-  const jsonLd = [
-    {
-      '@context': 'https://schema.org',
-      '@type': movie.type === 'Series' ? 'TVSeries' : 'Movie',
-      name: movie.title,
-      url: pageUrl,
-      image: movie.poster_url || `${SITE_URL}/favicon.svg`,
-      description: seoDescription,
-      datePublished: movie.year || undefined,
-      inLanguage: movie.language || 'rw',
-      genre: movie.genre || undefined,
-      countryOfOrigin: { '@type': 'Country', name: 'Rwanda' },
-      provider: { '@type': 'Organization', name: 'Agasobanuye.rw', url: SITE_URL },
-      aggregateRating: Number.isFinite(ratingValue)
-        ? { '@type': 'AggregateRating', ratingValue, bestRating: 10, worstRating: 1, ratingCount: 1 }
-        : undefined,
-      potentialAction: [
-        primaryWatch ? { '@type': 'WatchAction', target: primaryWatch.url } : null,
-        primaryDownload ? { '@type': 'DownloadAction', target: primaryDownload.url } : null,
-      ].filter(Boolean),
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'RWF',
-        availability: 'https://schema.org/InStock',
-        url: pageUrl,
-      },
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'VideoObject',
-      name: `${movie.title} - Watch on Agasobanuye.rw`,
-      description: seoDescription,
-      thumbnailUrl: movie.poster_url ? [movie.poster_url] : [`${SITE_URL}/favicon.svg`],
-      uploadDate: movie.created_at || undefined,
-      contentUrl: primaryWatch?.url || primaryDownload?.url || pageUrl,
-      embedUrl: primaryWatch?.url || undefined,
-      inLanguage: movie.language || 'rw',
-      regionsAllowed: 'RW',
-      publisher: { '@type': 'Organization', name: 'Agasobanuye.rw', url: SITE_URL },
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Agasobanuye.rw', item: SITE_URL },
-        { '@type': 'ListItem', position: 2, name: movie.title, item: pageUrl },
-      ],
-    },
-    movieFaqJsonLd,
-  ].filter(Boolean);
-
   const officialMatches = OFFICIAL_PLATFORMS.filter((p) => (movie.platforms || []).includes(p.name));
 
   return (
     <div className="min-h-screen bg-deep relative overflow-x-hidden">
       <SEOHead
-        title={seoTitle}
-        description={seoDescription}
-        keywords={seoKeywords}
-        ogTitle={`${movie.title} — Agasobanuye.rw`}
-        ogDescription={movie.overview || 'Watch on Agasobanuye.rw'}
-        ogImage={movie.poster_url || undefined}
-        ogType="video.movie"
-        canonical={pageUrl}
-        jsonLd={jsonLd}
+        title={seo.title}
+        description={seo.description}
+        keywords={seo.keywords}
+        ogTitle={seo.ogTitle}
+        ogDescription={seo.ogDescription}
+        ogImage={seo.ogImage}
+        ogImageAlt={seo.ogImageAlt}
+        ogType={seo.ogType}
+        canonical={seo.canonical}
+        videoReleaseDate={seo.videoReleaseDate}
+        videoTags={seo.videoTags}
+        jsonLd={seo.jsonLd}
       />
 
       <WatchProgressBar label={`${movie.title} page progress`} />
@@ -970,7 +928,7 @@ export async function getServerSideProps({ params }) {
   try {
     const movie = await getMovieById(params.id);
     if (!movie) return { notFound: true };
-    return { props: { movie } };
+    return { props: { movie, siteUrl: resolveSiteBaseUrl() } };
   } catch {
     return { notFound: true };
   }

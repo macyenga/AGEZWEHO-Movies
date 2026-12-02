@@ -6,6 +6,7 @@ export default function MovieSkeleton({ className = '' }) {
       className={`h-full relative ${className}`}
     >
       <div
+        data-reveal-ignore="true"
         className="movie-card relative rounded-xl overflow-hidden flex flex-col h-full"
         style={{
           background: 'var(--bg-card)',

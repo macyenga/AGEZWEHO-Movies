@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import LegalPageShell from '../components/LegalPageShell';
 
-const GOLD_LIGHT = '#e8c87a';
+const GOLD_LIGHT = 'var(--gold2)';
 
 export default function TermsPage() {
   return (

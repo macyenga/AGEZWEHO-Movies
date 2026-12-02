@@ -12,8 +12,8 @@ import { getMovieThumbnailSlides, getNextSlideIndex } from '../lib/subtitles';
 import { useLanguage } from '../contexts/LanguageContext';
 import AnimatedThumbnail from './AnimatedThumbnail';
 
-const GOLD = '#c9a84c';
-const GOLD_LIGHT = '#e8c87a';
+const GOLD = 'var(--gold)';
+const GOLD_LIGHT = 'var(--gold2)';
 
 export default function TrendingNowSection({ movies = [], limit = 5 }) {
   const { t, tr } = useLanguage();
@@ -146,14 +146,16 @@ export default function TrendingNowSection({ movies = [], limit = 5 }) {
             >
               <Link
                 href={`/watch/${movie.id}`}
-                className="group relative block rounded-2xl overflow-hidden bg-[#0d0d15] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(0,0,0,0.65)]"
+                className="group relative block rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1"
                 style={{
+                  background: 'var(--bg3)',
                   border: isCurrent
-                    ? '1px solid rgba(201,168,76,0.45)'
-                    : '1px solid rgba(255,255,255,0.08)',
+                    ? '1px solid var(--accent-border)'
+                    : '1px solid var(--border)',
+                  boxShadow: 'var(--shadow-card)',
                 }}
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/50">
+                <div className="relative aspect-[16/10] w-full overflow-hidden" style={{ background: 'var(--bg3)' }}>
                   <AnimatedThumbnail
                     slides={slides}
                     alt={movie.title}
@@ -176,35 +178,35 @@ export default function TrendingNowSection({ movies = [], limit = 5 }) {
                     <span
                       className="w-10 h-10 rounded-full flex items-center justify-center"
                       style={{
-                        background: 'rgba(10,10,16,0.75)',
-                        border: '1px solid rgba(232,200,122,0.55)',
-                        color: GOLD_LIGHT,
+                        background: 'rgba(10,10,16,0.78)',
+                        border: '1px solid rgba(245,208,97,0.65)',
+                        color: '#f5d061',
                       }}
                     >
                       <Play size={14} fill="currentColor" />
                     </span>
                   </div>
 
-                  {/* Unboxed top-right rating */}
+                  {/* Unboxed top-right rating (explicit light gold over dark scrim) */}
                   {Number.isFinite(rating) && rating > 0 && (
                     <span
                       className="absolute top-2.5 right-3 text-[11px] font-semibold flex items-center gap-1 tabular-nums z-10"
-                      style={{ color: GOLD_LIGHT, textShadow: '0 1px 6px rgba(0,0,0,0.9)' }}
+                      style={{ color: '#f5d061', textShadow: '0 1px 6px rgba(0,0,0,0.9)' }}
                     >
-                      <Star size={11} fill={GOLD} stroke={GOLD} />
+                      <Star size={11} fill="#f5d061" stroke="#f5d061" />
                       {rating.toFixed(1)}
                     </span>
                   )}
 
-                  {/* Editorial Rank Numeral + Title */}
+                  {/* Editorial Rank Numeral + Title (explicit light text over dark poster scrim) */}
                   <div className="absolute bottom-2.5 left-3 right-3 flex items-end gap-2.5 z-10">
                     <span
                       className="font-cinzel text-3xl sm:text-[34px] font-bold leading-[0.85] tabular-nums shrink-0 select-none"
                       style={{
                         fontFamily: 'Cinzel, serif',
                         background: index === 0
-                          ? 'linear-gradient(180deg, #f8e9b5 0%, #c9a84c 100%)'
-                          : 'linear-gradient(180deg, rgba(245,242,233,0.92) 0%, rgba(168,162,146,0.45) 100%)',
+                          ? 'linear-gradient(180deg, #fef08a 0%, #d4af37 100%)'
+                          : 'linear-gradient(180deg, rgba(248,250,252,0.95) 0%, rgba(148,163,184,0.6) 100%)',
                         WebkitBackgroundClip: 'text',
                         WebkitTextFillColor: 'transparent',
                       }}
@@ -212,16 +214,24 @@ export default function TrendingNowSection({ movies = [], limit = 5 }) {
                       {rankLabel}
                     </span>
                     <div className="min-w-0 flex-1 pb-0.5">
-                      <h3 className="text-xs sm:text-[13px] font-semibold text-stone-100 truncate group-hover:text-amber-200 transition-colors">
+                      <h3
+                        className="text-xs sm:text-[13px] font-semibold truncate transition-opacity group-hover:opacity-90"
+                        style={{ color: '#f8fafc', textShadow: '0 1px 4px rgba(0,0,0,0.85)' }}
+                      >
                         {movie.title}
                       </h3>
-                      <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-stone-300/85 tabular-nums">
+                      <div
+                        className="flex items-center gap-1.5 mt-0.5 text-[11px] tabular-nums"
+                        style={{ color: '#cbd5e1' }}
+                      >
                         <span className="inline-flex items-center gap-1">
-                          <Eye size={10} style={{ color: GOLD }} />
+                          <Eye size={10} style={{ color: '#f5d061' }} />
                           {formatViewCount(views)}
                         </span>
                         {movie.genre && (
-                          <span className="text-stone-400 truncate">· {movie.genre.split(',')[0]}</span>
+                          <span className="truncate" style={{ color: '#94a3b8' }}>
+                            · {movie.genre.split(',')[0]}
+                          </span>
                         )}
                       </div>
                     </div>

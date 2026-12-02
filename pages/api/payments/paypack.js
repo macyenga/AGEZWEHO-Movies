@@ -74,11 +74,13 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Please sign in first to subscribe to Pro Membership.' });
   }
 
+  const subMonths = subscription_plan === 'pro' ? Math.max(1, Math.min(12, Math.round(Number(months) || 1))) : 1;
   const numAmount = Number(amount);
   const minAmount = resolveMinimumPaymentAmount({
     subscriptionPlan: subscription_plan,
     requestId: request_id,
     subscriptionPrice: SUBSCRIPTION_PRICE,
+    months: subMonths,
   });
 
   if (!Number.isInteger(numAmount) || numAmount < minAmount) {
@@ -96,6 +98,7 @@ export default async function handler(req, res) {
   const effectivePurpose = resolvePaymentPurpose({
     purpose,
     subscriptionPlan: subscription_plan,
+    months: subMonths,
     gameId: game_id,
     requestId: request_id,
   });

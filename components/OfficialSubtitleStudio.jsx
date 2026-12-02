@@ -13,6 +13,7 @@ import {
   Play,
   ExternalLink,
   RefreshCw,
+  Bookmark,
 } from 'lucide-react';
 import {
   OFFICIAL_SUBTITLE_LANGUAGES,
@@ -24,6 +25,7 @@ import {
   chunkCuesForTranslation,
   sanitizeSubtitleFilename,
 } from '../lib/subtitles';
+import { useSubtitleProfile } from '../hooks/useSubtitleProfile';
 
 const GOLD = 'var(--gold)';
 const GOLD_LIGHT = 'var(--gold2)';
@@ -45,9 +47,11 @@ export default function OfficialSubtitleStudio({
   movieId = null,
   compact = false,
   onApplyKinyarwandaTrack = null,
+  externalTrackToLoad = null,
 }) {
+  const { preferences, loaded: profileLoaded, saveSubtitleTrack } = useSubtitleProfile();
   const [query, setQuery] = useState(initialQuery);
-  const [lang, setLang] = useState('eng');
+  const [lang, setLang] = useState(preferences.sourceLanguage || 'eng');
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState('');
   const [items, setItems] = useState([]);
@@ -63,17 +67,20 @@ export default function OfficialSubtitleStudio({
   const [activeFilename, setActiveFilename] = useState('official_subtitle');
 
   // Translation state
-  const [targetLanguage, setTargetLanguage] = useState('Kinyarwanda');
+  const [targetLanguage, setTargetLanguage] = useState(preferences.preferredLanguage || 'Kinyarwanda');
   const [translating, setTranslating] = useState(false);
   const [translateProgress, setTranslateProgress] = useState({ done: 0, total: 0 });
   const [translateError, setTranslateError] = useState('');
   const [hasTranslated, setHasTranslated] = useState(false);
   const [appliedToast, setAppliedToast] = useState(false);
+  const [savedProfileToast, setSavedProfileToast] = useState(false);
 
   const selectedTarget = resolveStudioTargetLanguage(targetLanguage);
 
   const fileInputRef = useRef(null);
   const cancelTranslationRef = useRef(false);
+  const studioTargetTouchedRef = useRef(false);
+  const studioSourceTouchedRef = useRef(false);
 
   const runSearch = useCallback(async (searchText, targetLang) => {
     const q = String(searchText ?? '').trim();
@@ -109,8 +116,41 @@ export default function OfficialSubtitleStudio({
   }, []);
 
   useEffect(() => {
-    runSearch(initialQuery, 'eng');
-  }, [initialQuery, runSearch]);
+    if (!profileLoaded) return;
+    if (!studioTargetTouchedRef.current && preferences.preferredLanguage) {
+      setTargetLanguage(preferences.preferredLanguage);
+    }
+    if (!studioSourceTouchedRef.current && preferences.sourceLanguage) {
+      setLang(preferences.sourceLanguage);
+    }
+  }, [profileLoaded, preferences.preferredLanguage, preferences.sourceLanguage]);
+
+  useEffect(() => {
+    if (!externalTrackToLoad || !externalTrackToLoad.rawText) return;
+    const parsed = parseSubtitleCues(externalTrackToLoad.rawText);
+    if (parsed.length === 0) return;
+
+    const hydratedCues = parsed.map((c) => ({
+      ...c,
+      translatedText: c.text,
+    }));
+    setSelectedItem(null);
+    setTranslateError('');
+    setSavedProfileToast(false);
+    setCues(hydratedCues);
+    setActiveTitle(externalTrackToLoad.title || 'Saved Subtitle');
+    setActiveLangName(externalTrackToLoad.sourceLanguage || 'Saved Track');
+    setActiveFilename(externalTrackToLoad.filename || externalTrackToLoad.title || 'saved_subtitle');
+    if (externalTrackToLoad.targetLanguage) {
+      setTargetLanguage(externalTrackToLoad.targetLanguage);
+    }
+    setTranslateProgress({ done: hydratedCues.length, total: hydratedCues.length });
+    setHasTranslated(true);
+  }, [externalTrackToLoad]);
+
+  useEffect(() => {
+    runSearch(initialQuery, preferences.sourceLanguage || 'eng');
+  }, [initialQuery, preferences.sourceLanguage, runSearch]);
 
   const translateCuesList = async (
     sourceCues,
@@ -273,6 +313,27 @@ export default function OfficialSubtitleStudio({
     setTimeout(() => setAppliedToast(false), 2500);
   };
 
+  const handleSaveToProfile = () => {
+    if (cues.length === 0) return;
+    const langSlug = selectedTarget.label.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    const baseName = `${activeFilename || activeTitle || 'agasobanuye'}_${langSlug}`;
+    const filename = sanitizeSubtitleFilename(baseName, 'srt');
+    const srtContent = formatCuesToSrt(cues, { useTranslated: true });
+
+    saveSubtitleTrack({
+      title: activeTitle || activeFilename || 'Untitled Subtitle',
+      movieId: movieId || null,
+      sourceLanguage: activeLangName || 'English',
+      targetLanguage: selectedTarget.label,
+      cueCount: cues.length,
+      format: 'srt',
+      filename,
+      rawText: srtContent,
+    });
+    setSavedProfileToast(true);
+    setTimeout(() => setSavedProfileToast(false), 2600);
+  };
+
   return (
     <div className={compact ? 'space-y-4' : 'space-y-6'}>
       {/* Search + Language Controls */}
@@ -309,6 +370,7 @@ export default function OfficialSubtitleStudio({
             value={lang}
             onChange={(e) => {
               const nextLang = e.target.value;
+              studioSourceTouchedRef.current = true;
               setLang(nextLang);
               runSearch(query, nextLang);
             }}
@@ -540,7 +602,10 @@ export default function OfficialSubtitleStudio({
                 id="studio-target-lang"
                 data-testid="studio-target-lang-select"
                 value={selectedTarget.label}
-                onChange={(e) => setTargetLanguage(e.target.value)}
+                onChange={(e) => {
+                  studioTargetTouchedRef.current = true;
+                  setTargetLanguage(e.target.value);
+                }}
                 aria-label="Target subtitle translation language"
                 className="input-dark px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer"
               >
@@ -556,6 +621,7 @@ export default function OfficialSubtitleStudio({
                 type="file"
                 accept=".srt,.vtt,text/vtt,application/x-subrip"
                 onChange={handleLocalFileChange}
+                aria-label="Upload local .SRT or .VTT subtitle file"
                 className="hidden"
               />
               <button
@@ -695,6 +761,29 @@ export default function OfficialSubtitleStudio({
                   >
                     <Download size={13} />
                     <span>Download .VTT</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleSaveToProfile}
+                    data-testid="save-subtitle-profile-btn"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+                    style={
+                      savedProfileToast
+                        ? {
+                            background: 'var(--green-bg)',
+                            border: '1px solid var(--green-border)',
+                            color: 'var(--green)',
+                          }
+                        : {
+                            background: 'var(--accent-bg)',
+                            border: '1px solid var(--accent-border)',
+                            color: GOLD_LIGHT,
+                          }
+                    }
+                  >
+                    {savedProfileToast ? <Check size={13} /> : <Bookmark size={13} />}
+                    <span>{savedProfileToast ? 'Saved to Profile' : 'Save to Profile'}</span>
                   </button>
 
                   {onApplyKinyarwandaTrack && (

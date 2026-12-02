@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
+import { hasActiveProSubscription } from '../lib/premium-content';
 
 const AuthContext = createContext(null);
 
@@ -20,15 +21,15 @@ export function AuthProvider({ children }) {
 
   const checkProStatus = useCallback(async (userId) => {
     try {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('subscriptions')
-        .select('id, expires_at')
+        .select('id, status, expires_at')
         .eq('user_id', userId)
         .eq('status', 'active')
-        .maybeSingle();
-      if (data) {
-        const expiresAt = new Date(data.expires_at);
-        setIsPro(expiresAt > new Date());
+        .order('expires_at', { ascending: false });
+
+      if (!error && Array.isArray(data)) {
+        setIsPro(hasActiveProSubscription(data));
       } else {
         setIsPro(false);
       }
@@ -36,6 +37,25 @@ export function AuthProvider({ children }) {
       setIsPro(false);
     }
   }, []);
+
+  const refreshAuthStatus = useCallback(async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const targetUser = session?.user || user;
+      if (!targetUser?.id) {
+        setIsAdmin(false);
+        setIsPro(false);
+        return false;
+      }
+      await Promise.all([
+        checkAdminStatus(targetUser.id),
+        checkProStatus(targetUser.id),
+      ]);
+      return true;
+    } catch {
+      return false;
+    }
+  }, [user, checkAdminStatus, checkProStatus]);
 
   useEffect(() => {
     let active = true;
@@ -69,23 +89,57 @@ export function AuthProvider({ children }) {
     };
   }, [checkAdminStatus, checkProStatus]);
 
-  const login = async (email, password) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-    setUser(data.user);
-    await checkAdminStatus(data.user.id);
-    await checkProStatus(data.user.id);
+  const applyClientSession = async (userData, sessionData) => {
+    if (sessionData?.access_token && typeof supabase.auth.setSession === 'function') {
+      try {
+        await supabase.auth.setSession({
+          access_token: sessionData.access_token,
+          refresh_token: sessionData.refresh_token || '',
+          user: sessionData.user || userData,
+        });
+      } catch {
+        // ignore if client session hydration throws
+      }
+    }
+    const resolvedUser = sessionData?.user || userData;
+    if (resolvedUser) {
+      setUser(resolvedUser);
+      await Promise.all([
+        checkAdminStatus(resolvedUser.id),
+        checkProStatus(resolvedUser.id),
+      ]);
+    }
+  };
+
+  const login = async (identifier, password) => {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Invalid credentials');
+    await applyClientSession(data.user, data.session);
     return data;
   };
 
-  const signup = async (email, password, name) => {
+  // Supports both signup({ name, email, phone, password }) and legacy signup(email, password, name)
+  const signup = async (emailOrPayload, password, name) => {
+    const payload =
+      typeof emailOrPayload === 'object' && emailOrPayload !== null
+        ? emailOrPayload
+        : { email: emailOrPayload, password, name };
+
     const res = await fetch('/api/auth/signup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, name }),
+      body: JSON.stringify(payload),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Signup failed');
+    if (data.session || data.user) {
+      await applyClientSession(data.user, data.session);
+    }
     return data;
   };
 
@@ -97,7 +151,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, isAdmin, isPro, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, loading, isAdmin, isPro, login, signup, logout, refreshAuthStatus }}>
       {children}
     </AuthContext.Provider>
   );

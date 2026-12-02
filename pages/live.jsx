@@ -142,6 +142,13 @@ export default function LivePage() {
           hls.loadSource(streamSrc);
           hls.attachMedia(videoRef.current);
 
+          hls.on(Hls.Events.FRAG_BUFFERED, () => {
+            if (!cancelled) {
+              setPlayerStatus('playing');
+              setStatusMessage(`Live · ${activeChannel.label}`);
+            }
+          });
+
           hls.on(Hls.Events.MANIFEST_PARSED, () => {
             if (cancelled || !videoRef.current) return;
             videoRef.current.muted = muted;
@@ -397,21 +404,24 @@ export default function LivePage() {
               muted={muted}
               playsInline
               controls
+              onLoadedData={() => setPlayerStatus('playing')}
+              onCanPlay={() => setPlayerStatus('playing')}
+              onPlaying={() => setPlayerStatus('playing')}
               data-testid="live-video-element"
               className="w-full h-full object-contain"
             />
 
             {(playerStatus === 'loading' || playerStatus === 'fallback') && (
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 text-center px-4">
-                <Loader2 size={28} className="animate-spin text-amber-300" />
-                <span className="text-xs font-medium text-amber-100">{statusMessage}</span>
+                <Loader2 size={28} className="animate-spin" style={{ color: '#f5d061' }} />
+                <span className="text-xs font-medium" style={{ color: '#fef3c7' }}>{statusMessage}</span>
               </div>
             )}
 
             {playerStatus === 'error' && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 text-center p-6">
-                <AlertCircle size={32} className="text-amber-300" />
-                <p className="text-sm font-semibold text-stone-100">{statusMessage}</p>
+                <AlertCircle size={32} style={{ color: '#f5d061' }} />
+                <p className="text-sm font-semibold" style={{ color: '#f8fafc' }}>{statusMessage}</p>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"

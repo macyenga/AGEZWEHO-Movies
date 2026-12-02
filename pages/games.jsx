@@ -9,6 +9,7 @@ import CATEGORIES, { CATEGORY_GROUPS } from '../lib/categories';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { getUserContactSummary } from '../lib/auth-helpers';
 import {
   Package,
   Download,
@@ -324,7 +325,7 @@ export default function Games() {
                           Awaiting Admin Verification
                         </p>
                         <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--text2)' }}>
-                          Signed in as <strong>{user.email}</strong>. Your payment is queued for approval. Click below after confirmation to enter the vault.
+                          Signed in as <strong>{getUserContactSummary(user).primaryContact || getUserContactSummary(user).displayName}</strong>. Your payment is queued for approval. Click below after confirmation to enter the vault.
                         </p>
                       </div>
                     </div>
@@ -363,7 +364,7 @@ export default function Games() {
                           Unlock Private Video Vault — 2,000 RWF / month
                         </h3>
                         <p className="text-[11px] mt-0.5" style={{ color: 'var(--muted)' }}>
-                          Signed in as {user.email}. Pay via MoMo Pay 156833 or Paypack for approval.
+                          Signed in as {getUserContactSummary(user).primaryContact || getUserContactSummary(user).displayName}. Pay via MoMo Pay 156833 or Paypack for approval.
                         </p>
                       </div>
                       <button
@@ -388,7 +389,7 @@ export default function Games() {
                       purpose="Private VIP Vault Membership (1 Month)"
                       subscriptionPlan="pro"
                       months={1}
-                      defaultEmail={user.email || ''}
+                      defaultEmail={getUserContactSummary(user).email || ''}
                       compact
                       onSubmitted={() => loadVault({ silent: true })}
                       onConfirmed={() => loadVault({ silent: true })}
@@ -435,7 +436,7 @@ export default function Games() {
                           boxShadow: 'var(--shadow-card)',
                         }}
                       >
-                        <div className="relative aspect-[3/4] overflow-hidden bg-black/50">
+                        <div className="relative aspect-[3/4] overflow-hidden" style={{ background: 'var(--bg3)' }}>
                           {showImg ? (
                             <img
                               src={preview.cover_url}
@@ -448,7 +449,7 @@ export default function Games() {
                             <div
                               className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center"
                               style={{
-                                background: 'linear-gradient(145deg, rgba(201,168,76,0.18), rgba(14,14,24,0.92))',
+                                background: 'var(--accent-bg)',
                               }}
                             >
                               {preview.has_video ? (
@@ -749,7 +750,7 @@ export default function Games() {
                         boxShadow: 'var(--shadow-card)',
                       }}
                     >
-                      <div className="relative aspect-[3/4] overflow-hidden bg-black/40">
+                      <div className="relative aspect-[3/4] overflow-hidden" style={{ background: 'var(--bg3)' }}>
                         {item.cover_url ? (
                           <img
                             src={item.cover_url}

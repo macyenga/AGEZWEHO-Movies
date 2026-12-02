@@ -51,10 +51,8 @@ export default function ShopDetail({ item }) {
       <div className="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 pt-20 pb-24">
         <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} className="mb-6">
           <Link href="/shop">
-            <motion.div whileHover={{ x: -3 }} className="inline-flex items-center gap-1.5 text-xs transition-colors"
-              style={{ color: '#6a6a5a' }}
-              onMouseEnter={e => e.currentTarget.style.color = '#fbbf24'}
-              onMouseLeave={e => e.currentTarget.style.color = '#6a6a5a'}>
+            <motion.div whileHover={{ x: -3 }} className="inline-flex items-center gap-1.5 text-xs transition-opacity hover:opacity-80"
+              style={{ color: 'var(--muted)' }}>
               <ArrowLeft size={13} /> Back to Shop
             </motion.div>
           </Link>
@@ -62,35 +60,33 @@ export default function ShopDetail({ item }) {
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
           className="rounded-2xl overflow-hidden"
-          style={{ background: 'rgba(14,14,22,0.8)', border: '1px solid rgba(251,191,36,0.12)' }}>
+          style={{ background: 'var(--bg-card)', border: '1px solid var(--accent-border)', boxShadow: 'var(--shadow-card)' }}>
 
           {/* Image */}
           {item.image_url ? (
-            <div className="aspect-video overflow-hidden">
+            <div className="aspect-video overflow-hidden" style={{ background: 'var(--bg3)' }}>
               <img src={item.image_url} alt={item.title} className="w-full h-full object-cover"
                 onError={e => e.target.style.display = 'none'} />
             </div>
           ) : (
-            <div className="aspect-video flex items-center justify-center" style={{ background: 'rgba(255,255,255,0.03)' }}>
-              <ShoppingBag size={48} style={{ color: '#3a3a2a' }} />
+            <div className="aspect-video flex items-center justify-center" style={{ background: 'var(--bg-card-subtle)' }}>
+              <ShoppingBag size={48} style={{ color: 'var(--dim)' }} />
             </div>
           )}
 
           <div className="p-6">
             {/* Meta */}
             <div className="flex items-center gap-2 mb-3 flex-wrap">
-              <span className="text-[9px] px-2 py-0.5 rounded" style={{ background: 'rgba(251,191,36,0.08)', color: '#d4a040' }}>
+              <span className="text-[10px] px-2 py-0.5 rounded font-medium" style={{ background: 'var(--accent-bg)', color: 'var(--gold2)' }}>
                 {item.category}
               </span>
-              <span className="text-[10px] flex items-center gap-1" style={{ color: '#4a4a3a' }}>
+              <span className="text-[11px] flex items-center gap-1" style={{ color: 'var(--muted)' }}>
                 <Clock size={10} /> {timeAgo(item.created_at)}
               </span>
-              <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
+              <motion.button type="button" whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }}
                 onClick={handleShare}
-                className="ml-auto flex items-center gap-1 text-[10px] transition-colors"
-                style={{ color: '#4a4a3a' }}
-                onMouseEnter={e => e.currentTarget.style.color = '#fbbf24'}
-                onMouseLeave={e => e.currentTarget.style.color = '#4a4a3a'}>
+                className="ml-auto flex items-center gap-1 text-[11px] transition-opacity hover:opacity-80 cursor-pointer"
+                style={{ color: 'var(--gold2)' }}>
                 <Share2 size={12} /> Share
               </motion.button>
             </div>
@@ -98,33 +94,32 @@ export default function ShopDetail({ item }) {
             {/* Title */}
             <h1 className="font-cinzel font-bold text-xl mb-2 leading-tight" style={{
               fontFamily: 'Cinzel,serif',
-              background: 'linear-gradient(135deg,#fcd34d,#f59e0b)',
-              WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+              color: 'var(--text)',
             }}>{item.title}</h1>
 
             {/* Price */}
             {item.price && (
               <div className="flex items-center gap-2 mb-4">
-                <Tag size={14} style={{ color: '#fbbf24' }} />
-                <span className="text-lg font-bold" style={{ color: '#fbbf24' }}>{item.price}</span>
+                <Tag size={14} style={{ color: 'var(--gold2)' }} />
+                <span className="text-lg font-bold" style={{ color: 'var(--gold2)' }}>{item.price}</span>
               </div>
             )}
 
             {/* Seller */}
-            <div className="flex items-center gap-2 mb-4 p-3 rounded-xl" style={{ background: 'rgba(255,255,255,0.03)' }}>
+            <div className="flex items-center gap-2 mb-4 p-3 rounded-xl" style={{ background: 'var(--bg-card-subtle)', border: '1px solid var(--border-subtle)' }}>
               <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold"
-                style={{ background: 'rgba(251,191,36,0.15)', color: '#fbbf24' }}>
+                style={{ background: 'var(--accent-bg)', color: 'var(--gold2)' }}>
                 {item.seller_name?.charAt(0) || '?'}
               </div>
               <div>
-                <p className="text-xs font-medium" style={{ color: '#e8e6f0' }}>{item.seller_name}</p>
-                <p className="text-[9px]" style={{ color: '#4a4a3a' }}>Seller</p>
+                <p className="text-xs font-medium" style={{ color: 'var(--text)' }}>{item.seller_name}</p>
+                <p className="text-[10px]" style={{ color: 'var(--muted)' }}>Seller</p>
               </div>
             </div>
 
             {/* Description */}
             {item.description && (
-              <div className="text-sm leading-relaxed mb-6 whitespace-pre-wrap" style={{ color: '#a8a49a' }}>
+              <div className="text-sm leading-relaxed mb-6 whitespace-pre-wrap" style={{ color: 'var(--text2)' }}>
                 {item.description}
               </div>
             )}
@@ -134,14 +129,14 @@ export default function ShopDetail({ item }) {
               href={waLink} target="_blank" rel="noopener noreferrer"
               className="flex items-center justify-center gap-3 w-full py-3.5 rounded-xl text-sm font-semibold"
               style={{
-                background: 'linear-gradient(135deg,rgba(37,211,102,0.2),rgba(37,211,102,0.08))',
-                border: '1px solid rgba(37,211,102,0.35)',
-                color: '#25d366',
+                background: 'var(--green-bg)',
+                border: '1px solid var(--green-border)',
+                color: 'var(--green)',
               }}>
               <MessageCircle size={20} />
               Contact via WhatsApp
             </motion.a>
-            <p className="text-[10px] text-center mt-2" style={{ color: '#4a4a3a' }}>
+            <p className="text-[11px] text-center mt-2" style={{ color: 'var(--muted)' }}>
               Deal directly with the seller. Agasobanuye.rw is not responsible for transactions.
             </p>
           </div>

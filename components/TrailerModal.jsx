@@ -100,30 +100,30 @@ export default function TrailerModal({ movie, onClose }) {
           onClick={onClose}
         >
           <motion.div
-            initial={{ scale: 0.94, opacity: 0, y: 16 }}
+            initial={{ scale: 0.94, opacity: 0, y: 12 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.94, opacity: 0, y: 16 }}
-            transition={{ type: 'spring', damping: 26, stiffness: 320 }}
+            exit={{ scale: 0.94, opacity: 0, y: 12 }}
+            transition={{ duration: 0.18 }}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-3xl rounded-2xl overflow-hidden shadow-2xl"
             style={{
-              background: 'linear-gradient(155deg, rgba(18,18,30,0.98) 0%, rgba(10,10,18,0.99) 100%)',
-              border: '1px solid rgba(201,168,76,0.3)',
-              boxShadow: '0 24px 80px rgba(0,0,0,0.85)',
+              background: 'var(--bg3)',
+              border: '1px solid var(--accent-border)',
+              boxShadow: 'var(--shadow-card)',
             }}
           >
             {/* Header */}
             <div
               className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5"
-              style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}
+              style={{ borderBottom: '1px solid var(--border)' }}
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <span
                   className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
                   style={{
-                    background: 'rgba(201,168,76,0.14)',
-                    border: '1px solid rgba(201,168,76,0.3)',
-                    color: '#e8c87a',
+                    background: 'var(--accent-bg)',
+                    border: '1px solid var(--accent-border)',
+                    color: 'var(--gold2)',
                   }}
                 >
                   <Play size={14} fill="currentColor" />
@@ -131,11 +131,11 @@ export default function TrailerModal({ movie, onClose }) {
                 <div className="min-w-0">
                   <h2
                     className="font-cinzel text-sm sm:text-base font-bold truncate"
-                    style={{ color: '#f5e4a8' }}
+                    style={{ color: 'var(--text)' }}
                   >
                     {movie.title}
                   </h2>
-                  <p className="text-[11px] truncate" style={{ color: '#8a8778' }}>
+                  <p className="text-[11px] truncate" style={{ color: 'var(--muted)' }}>
                     {movie.year ? `${movie.year} · ` : ''}
                     {movie.genre || movie.type || t.trailerModal.officialTrailer}
                   </p>
@@ -147,8 +147,7 @@ export default function TrailerModal({ movie, onClose }) {
                 onClick={onClose}
                 aria-label={t.trailerModal.closeAria}
                 data-testid="trailer-modal-close"
-                className="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer transition-colors hover:bg-white/10"
-                style={{ color: '#a8a496' }}
+                className="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -173,14 +172,14 @@ export default function TrailerModal({ movie, onClose }) {
                     allowFullScreen
                   />
                 ) : resolving ? (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-xs" style={{ color: '#8a8778' }}>
-                    <Loader2 size={24} className="animate-spin" style={{ color: '#c9a84c' }} />
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-xs" style={{ color: '#cbd5e1' }}>
+                    <Loader2 size={24} className="animate-spin" style={{ color: '#f5d061' }} />
                     <span>{t.trailerModal.loading}</span>
                   </div>
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center gap-3 px-6 text-center">
-                    <Film size={32} style={{ color: '#c9a84c' }} />
-                    <p className="text-sm font-medium" style={{ color: '#e8e4d8' }}>
+                    <Film size={32} style={{ color: '#f5d061' }} />
+                    <p className="text-sm font-medium" style={{ color: '#f8fafc' }}>
                       {t.trailerModal.unavailable}
                     </p>
                     <a
@@ -189,9 +188,9 @@ export default function TrailerModal({ movie, onClose }) {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold"
                       style={{
-                        background: 'rgba(201,168,76,0.2)',
-                        border: '1px solid rgba(201,168,76,0.45)',
-                        color: '#f5e4a8',
+                        background: 'rgba(212,175,55,0.2)',
+                        border: '1px solid rgba(245,208,97,0.5)',
+                        color: '#fef08a',
                       }}
                     >
                       {t.trailerModal.watchOnYoutube} <ExternalLink size={12} />
@@ -204,17 +203,12 @@ export default function TrailerModal({ movie, onClose }) {
             {/* Footer */}
             <div
               className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3"
-              style={{ borderTop: '1px solid rgba(255,255,255,0.06)', background: 'rgba(8,8,16,0.9)' }}
+              style={{ borderTop: '1px solid var(--border)', background: 'var(--bg2)' }}
             >
               <Link
                 href={`/movies/${movie.id}`}
                 onClick={onClose}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
-                style={{
-                  background: 'rgba(201,168,76,0.14)',
-                  border: '1px solid rgba(201,168,76,0.35)',
-                  color: '#e8c87a',
-                }}
+                className="btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold"
               >
                 <Film size={12} /> {t.trailerModal.openMoviePage}
               </Link>
@@ -223,11 +217,7 @@ export default function TrailerModal({ movie, onClose }) {
                 href={watchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors hover:bg-white/5"
-                style={{
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  color: '#a8a496',
-                }}
+                className="btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"
               >
                 {t.trailerModal.openOnYoutube} <ExternalLink size={11} />
               </a>

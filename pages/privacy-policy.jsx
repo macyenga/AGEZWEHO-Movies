@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import LegalPageShell from '../components/LegalPageShell';
 
-const GOLD_LIGHT = '#e8c87a';
+const GOLD_LIGHT = 'var(--gold2)';
 
 export default function PrivacyPolicyPage() {
   return (
@@ -24,7 +24,8 @@ export default function PrivacyPolicyPage() {
         </p>
         <p>
           Preferences such as your saved Watchlist bookmarks, language choice (English or Kinyarwanda), and star ratings
-          may be stored locally in your browser&apos;s <code className="text-xs px-1.5 py-0.5 rounded bg-white/5">localStorage</code>{' '}
+          may be stored locally in your browser&apos;s{' '}
+          <code className="text-xs px-1.5 py-0.5 rounded" style={{ background: 'var(--bg-ghost)' }}>localStorage</code>{' '}
           or synced securely to your authenticated Supabase profile when signed in.
         </p>
       </section>

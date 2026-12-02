@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import LegalPageShell from '../components/LegalPageShell';
 
-const GOLD_LIGHT = '#e8c87a';
+const GOLD_LIGHT = 'var(--gold2)';
 
 export default function DmcaPage() {
   return (
@@ -28,7 +28,7 @@ export default function DmcaPage() {
           2. How to Submit a Takedown Request
         </h2>
         <p>To request removal of an external link or listing, please include the following details:</p>
-        <ul className="list-disc pl-6 space-y-1.5 text-sm" style={{ color: '#b8b4a8' }}>
+        <ul className="list-disc pl-6 space-y-1.5 text-sm" style={{ color: 'var(--text2)' }}>
           <li>Your full name, organization, and verifiable contact email or phone number.</li>
           <li>The exact Agasobanuye.rw page URL (e.g., https://agasobanuye.rw/movies/...) and the specific external URL.</li>
           <li>Identification of the copyrighted work claimed to be infringed.</li>
@@ -45,8 +45,8 @@ export default function DmcaPage() {
           <Link href="/contact" className="underline" style={{ color: GOLD_LIGHT }}>
             Contact page
           </Link>{' '}
-          are reviewed by site operator <strong style={{ color: '#f3efe3' }}>Iradukunda Didier</strong> and disabled or
-          removed within <strong style={{ color: '#f3efe3' }}>24–48 hours</strong>.
+          are reviewed by site operator <strong style={{ color: 'var(--text)' }}>Iradukunda Didier</strong> and disabled or
+          removed within <strong style={{ color: 'var(--text)' }}>24–48 hours</strong>.
         </p>
       </section>
     </LegalPageShell>

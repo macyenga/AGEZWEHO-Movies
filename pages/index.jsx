@@ -271,7 +271,7 @@ function PremiereHeroStage({ movies = [] }) {
 
                   <Link
                     href={`/movies/${activeMovie.id}`}
-                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2.5 sm:py-3 text-xs font-medium whitespace-nowrap transition-colors hover:text-amber-300"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2.5 sm:py-3 text-xs font-medium whitespace-nowrap transition-colors hover:text-[#f5d061]"
                     style={{ color: '#b0ab9d' }}
                   >
                     <Download size={12} />

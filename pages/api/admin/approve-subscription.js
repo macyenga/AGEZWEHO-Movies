@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '../../../lib/server/supabase-admin';
 import { requireAdmin } from '../../../lib/server/admin-auth';
+import { computeNextSubscriptionExpiry } from '../../../lib/premium-content';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -23,8 +24,16 @@ export default async function handler(req, res) {
   const txRef = tx_ref || sub.tx_ref;
 
   if (action === 'approve') {
-    const expiresAt = new Date();
-    expiresAt.setMonth(expiresAt.getMonth() + (sub.months || 1));
+    const { data: existingSubs } = await supabaseAdmin
+      .from('subscriptions')
+      .select('id, status, expires_at')
+      .eq('user_id', sub.user_id)
+      .eq('status', 'active');
+
+    const expiresAtIso = computeNextSubscriptionExpiry({
+      existingSubscriptions: existingSubs || [],
+      months: sub.months || 1,
+    });
 
     const { error: updateError } = await supabaseAdmin
       .from('subscriptions')
@@ -32,7 +41,7 @@ export default async function handler(req, res) {
         status: 'active',
         approved_by: admin.id,
         approved_at: new Date().toISOString(),
-        expires_at: expiresAt.toISOString(),
+        expires_at: expiresAtIso,
       })
       .eq('id', subscription_id);
 
@@ -43,15 +52,16 @@ export default async function handler(req, res) {
         .from('transactions')
         .update({ status: 'completed', provider_reference: `sub_approved_${subscription_id}` })
         .eq('tx_ref', txRef);
-    } else {
+    } else if (sub.user_id) {
       await supabaseAdmin
         .from('transactions')
         .update({ status: 'completed', provider_reference: `sub_approved_${subscription_id}` })
         .eq('user_id', sub.user_id)
-        .eq('status', 'pending');
+        .eq('status', 'pending')
+        .ilike('purpose', '%Pro%');
     }
 
-    return res.status(200).json({ status: 'approved' });
+    return res.status(200).json({ status: 'approved', expires_at: expiresAtIso });
   }
 
   if (action === 'reject') {

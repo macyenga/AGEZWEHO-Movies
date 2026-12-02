@@ -277,26 +277,34 @@ export default function MomoPayManualPanel({
     purpose,
   });
 
+  const txInputId = `momo-tx-id-${gameId || requestId || subscriptionPlan || 'default'}`;
+  const screenshotInputId = `momo-screenshot-${gameId || requestId || subscriptionPlan || 'default'}`;
+
   if (submission) {
     return (
       <div className="space-y-3.5">
         <div
-          className={`p-4 rounded-xl border space-y-3 ${
+          className="p-4 rounded-xl space-y-3"
+          style={
             confirmedState
-              ? 'bg-emerald-500/10 border-emerald-500/35'
-              : 'bg-amber-500/10 border-amber-500/30'
-          }`}
+              ? { background: 'var(--green-bg)', border: '1px solid var(--green-border)' }
+              : { background: 'var(--accent-bg)', border: '1px solid var(--accent-border)' }
+          }
         >
           <div className="flex items-start gap-2.5">
             <CheckCircle2
               size={22}
-              className={`shrink-0 mt-0.5 ${confirmedState ? 'text-emerald-400' : 'text-amber-300'}`}
+              className="shrink-0 mt-0.5"
+              style={{ color: confirmedState ? 'var(--green)' : 'var(--gold2)' }}
             />
             <div className="min-w-0 flex-1">
-              <h4 className={`text-sm font-bold ${confirmedState ? 'text-emerald-300' : 'text-amber-200'}`}>
+              <h4
+                className="text-sm font-bold"
+                style={{ color: confirmedState ? 'var(--green)' : 'var(--gold2)' }}
+              >
                 {confirmedState ? mt.confirmedSuccess : mt.submittedTitle}
               </h4>
-              <p className="text-xs text-stone-300 mt-1">
+              <p className="text-xs mt-1" style={{ color: 'var(--text2)' }}>
                 {tr('momoManual.submittedBody', {
                   code: merchantCode,
                   amount: formatRwf(submission.amount || effectiveAmount),
@@ -305,21 +313,31 @@ export default function MomoPayManualPanel({
             </div>
           </div>
 
-          <div className="rounded-lg bg-black/40 border border-white/10 p-3 space-y-1.5 text-[11px]">
+          <div
+            className="rounded-lg p-3 space-y-1.5 text-[11px]"
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
+          >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-stone-400">{mt.siteRefLabel}</span>
-              <span className="font-mono font-semibold text-amber-300 tabular-nums">{submission.tx_ref}</span>
+              <span style={{ color: 'var(--muted)' }}>{mt.siteRefLabel}</span>
+              <span className="font-mono font-semibold tabular-nums" style={{ color: 'var(--gold2)' }}>
+                {submission.tx_ref}
+              </span>
             </div>
             {submission.manual_tx_id && (
               <div className="flex items-center justify-between gap-2">
-                <span className="text-stone-400">{mt.txIdResultLabel}</span>
-                <span className="font-mono font-semibold text-stone-100 tabular-nums">{submission.manual_tx_id}</span>
+                <span style={{ color: 'var(--muted)' }}>{mt.txIdResultLabel}</span>
+                <span className="font-mono font-semibold tabular-nums" style={{ color: 'var(--text)' }}>
+                  {submission.manual_tx_id}
+                </span>
               </div>
             )}
           </div>
 
           {statusNote && (
-            <p className={`text-[11px] font-medium ${confirmedState ? 'text-emerald-300' : 'text-amber-300'}`}>
+            <p
+              className="text-[11px] font-medium"
+              style={{ color: confirmedState ? 'var(--green)' : 'var(--gold2)' }}
+            >
               {statusNote}
             </p>
           )}
@@ -330,7 +348,7 @@ export default function MomoPayManualPanel({
                 type="button"
                 onClick={handleCheckStatus}
                 disabled={checkingStatus}
-                className="flex-1 min-w-[140px] py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-white/10 hover:bg-white/15 text-stone-100 cursor-pointer"
+                className="btn-ghost flex-1 min-w-[140px] py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 {checkingStatus ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
                 <span>{checkingStatus ? mt.checkingStatus : mt.checkStatus}</span>
@@ -339,7 +357,7 @@ export default function MomoPayManualPanel({
             <button
               type="button"
               onClick={onDone || handleReset}
-              className="py-2 px-3.5 rounded-lg text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 cursor-pointer"
+              className="btn-primary py-2 px-3.5 rounded-lg text-xs font-semibold cursor-pointer"
             >
               {onDone ? mt.done : mt.submitAnother}
             </button>
@@ -369,14 +387,13 @@ export default function MomoPayManualPanel({
     <div className="space-y-4">
       {/* Static QR + Merchant Code Display */}
       <div
-        className={`rounded-xl border border-amber-400/30 bg-black/45 space-y-3 ${
-          compact ? 'p-3.5' : 'p-4'
-        }`}
+        className={`rounded-xl space-y-3 ${compact ? 'p-3.5' : 'p-4'}`}
+        style={{ background: 'var(--bg-card-subtle)', border: '1px solid var(--accent-border)' }}
       >
         <div className="flex flex-col sm:flex-row items-center gap-4">
           {/* Scannable QR Code */}
           <div className="flex flex-col items-center shrink-0">
-            <div className="bg-white p-2 rounded-xl shadow-md border-2 border-amber-400/60">
+            <div className="bg-white p-2 rounded-xl shadow-md" style={{ border: '2px solid var(--accent-border)' }}>
               {qrDataUrl ? (
                 <img
                   src={qrDataUrl}
@@ -387,55 +404,62 @@ export default function MomoPayManualPanel({
                 />
               ) : (
                 <div
-                  className="flex flex-col items-center justify-center text-stone-800"
-                  style={{ width: compact ? 120 : 140, height: compact ? 120 : 140 }}
+                  className="flex flex-col items-center justify-center"
+                  style={{ width: compact ? 120 : 140, height: compact ? 120 : 140, color: '#1e293b' }}
                 >
                   <QrCode size={40} />
                   <span className="text-[11px] font-bold mt-1">{merchantCode}</span>
                 </div>
               )}
             </div>
-            <span className="text-[10px] text-stone-400 text-center mt-1.5 max-w-[152px] leading-snug">
+            <span className="text-[10px] text-center mt-1.5 max-w-[152px] leading-snug" style={{ color: 'var(--muted)' }}>
               {tr('momoManual.qrCaption', { code: merchantCode })}
             </span>
           </div>
 
           {/* Merchant ID, Name & MoMo Line */}
           <div className="flex-1 w-full min-w-0 space-y-2.5">
-            <div className="flex items-center justify-between gap-2 p-3 rounded-lg bg-amber-400/10 border border-amber-400/30">
+            <div
+              className="flex items-center justify-between gap-2 p-3 rounded-lg"
+              style={{ background: 'var(--accent-bg)', border: '1px solid var(--accent-border)' }}
+            >
               <div className="min-w-0">
-                <div className="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">
+                <div className="text-[10px] uppercase tracking-wider font-semibold" style={{ color: 'var(--gold2)' }}>
                   {mt.merchantIdLabel}
                 </div>
-                <div className="text-2xl font-extrabold tracking-wider text-amber-300 tabular-nums leading-tight mt-0.5">
+                <div className="text-2xl font-extrabold tracking-wider tabular-nums leading-tight mt-0.5" style={{ color: 'var(--gold2)' }}>
                   {merchantCode}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => handleCopy('code', merchantCode)}
-                className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/35 cursor-pointer shrink-0 whitespace-nowrap"
+                className="btn-primary px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
               >
                 {copiedKey === 'code' ? <Check size={12} /> : <Copy size={12} />}
                 <span>{copiedKey === 'code' ? mt.copied : mt.copyCode}</span>
               </button>
             </div>
 
-            <div className="rounded-lg bg-white/[0.03] border border-white/10 px-3 py-2 space-y-1.5 text-xs">
+            <div
+              className="rounded-lg px-3 py-2 space-y-1.5 text-xs"
+              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
+            >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-stone-400">{mt.merchantNameLabel}</span>
-                <strong className="text-stone-100 font-semibold truncate">{merchantName}</strong>
+                <span style={{ color: 'var(--muted)' }}>{mt.merchantNameLabel}</span>
+                <strong className="font-semibold truncate" style={{ color: 'var(--text)' }}>{merchantName}</strong>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-stone-400">{mt.supportLineLabel}</span>
+                <span style={{ color: 'var(--muted)' }}>{mt.supportLineLabel}</span>
                 <button
                   type="button"
                   onClick={() => handleCopy('phone', supportPhone)}
-                  className="inline-flex items-center gap-1.5 text-amber-200 hover:text-amber-100 font-semibold cursor-pointer tabular-nums whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 font-semibold cursor-pointer tabular-nums whitespace-nowrap hover:underline"
+                  style={{ color: 'var(--gold2)' }}
                   title={mt.copyPhone}
                 >
                   <span>{formattedSupportPhone}</span>
-                  {copiedKey === 'phone' ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} className="opacity-75" />}
+                  {copiedKey === 'phone' ? <Check size={11} style={{ color: 'var(--green)' }} /> : <Copy size={11} className="opacity-75" />}
                 </button>
               </div>
             </div>
@@ -443,12 +467,15 @@ export default function MomoPayManualPanel({
         </div>
 
         {/* Full-Width USSD Quick Dial Row */}
-        <div className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 space-y-2">
+        <div
+          className="p-2.5 rounded-lg space-y-2"
+          style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
+        >
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <span className="text-[10px] uppercase tracking-wider text-stone-400 font-medium">
+            <span className="text-[10px] uppercase tracking-wider font-medium" style={{ color: 'var(--muted)' }}>
               {mt.ussdLabel}
             </span>
-            <code className="text-xs font-mono font-bold text-amber-200 tabular-nums whitespace-nowrap">
+            <code className="text-xs font-mono font-bold tabular-nums whitespace-nowrap" style={{ color: 'var(--gold2)' }}>
               {ussdCode}
             </code>
           </div>
@@ -463,9 +490,9 @@ export default function MomoPayManualPanel({
             <button
               type="button"
               onClick={() => handleCopy('ussd', ussdCode)}
-              className="py-2 px-3 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 bg-white/10 hover:bg-white/15 text-stone-200 cursor-pointer whitespace-nowrap"
+              className="btn-ghost py-2 px-3 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              {copiedKey === 'ussd' ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+              {copiedKey === 'ussd' ? <Check size={12} style={{ color: 'var(--green)' }} /> : <Copy size={12} />}
               <span>{copiedKey === 'ussd' ? mt.copied : mt.copyUssd}</span>
             </button>
           </div>
@@ -473,10 +500,13 @@ export default function MomoPayManualPanel({
       </div>
 
       {/* Honest Manual Verification Disclaimer */}
-      <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-500/[0.07] border border-amber-500/20 text-[11px] text-stone-300 leading-relaxed">
-        <Info size={14} className="text-amber-400 shrink-0 mt-0.5" />
+      <div
+        className="flex items-start gap-2 p-2.5 rounded-lg text-[11px] leading-relaxed"
+        style={{ background: 'var(--accent-bg)', border: '1px solid var(--accent-border)', color: 'var(--text2)' }}
+      >
+        <Info size={14} className="shrink-0 mt-0.5" style={{ color: 'var(--gold)' }} />
         <div>
-          <strong className="text-amber-200">{mt.manualNoteTitle}:</strong>{' '}
+          <strong style={{ color: 'var(--gold2)' }}>{mt.manualNoteTitle}:</strong>{' '}
           {tr('momoManual.manualNoteBody', { code: merchantCode, name: merchantName })}
         </div>
       </div>
@@ -485,14 +515,15 @@ export default function MomoPayManualPanel({
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
           <label
-            htmlFor={`momo-tx-id-${gameId || requestId || subscriptionPlan || 'default'}`}
-            className="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-1.5 flex items-center gap-1.5"
+            htmlFor={txInputId}
+            className="text-[11px] font-semibold uppercase tracking-wider mb-1.5 flex items-center gap-1.5"
+            style={{ color: 'var(--text2)' }}
           >
-            <ReceiptText size={13} className="text-amber-400" />
+            <ReceiptText size={13} style={{ color: 'var(--gold)' }} />
             <span>{mt.txIdLabel}</span>
           </label>
           <input
-            id={`momo-tx-id-${gameId || requestId || subscriptionPlan || 'default'}`}
+            id={txInputId}
             type="text"
             placeholder={mt.txIdPlaceholder}
             value={manualTxId}
@@ -500,21 +531,26 @@ export default function MomoPayManualPanel({
               setManualTxId(e.target.value);
               setErrorMessage('');
             }}
-            className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-mono text-stone-100 placeholder:text-stone-500 focus:outline-none focus:border-amber-400"
+            className="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-mono"
           />
         </div>
 
         {/* Screenshot Upload */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-[11px] font-semibold uppercase tracking-wider text-stone-300 flex items-center gap-1.5">
-              <ImageIcon size={13} className="text-amber-400" />
+            <label
+              htmlFor={screenshotInputId}
+              className="text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5"
+              style={{ color: 'var(--text2)' }}
+            >
+              <ImageIcon size={13} style={{ color: 'var(--gold)' }} />
               <span>{mt.screenshotLabel}</span>
             </label>
-            <span className="text-[10px] text-stone-400">{mt.orText}</span>
+            <span className="text-[10px]" style={{ color: 'var(--muted)' }}>{mt.orText}</span>
           </div>
 
           <input
+            id={screenshotInputId}
             ref={fileInputRef}
             type="file"
             accept="image/png,image/jpeg,image/webp,image/gif"
@@ -527,25 +563,37 @@ export default function MomoPayManualPanel({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={compressing}
-              className="w-full py-2.5 px-3 rounded-xl border border-dashed border-amber-400/35 bg-black/30 hover:bg-amber-400/5 text-xs text-amber-200 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full py-2.5 px-3 rounded-xl border border-dashed text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              style={{
+                borderColor: 'var(--accent-border)',
+                background: 'var(--bg-card-subtle)',
+                color: 'var(--gold2)',
+              }}
             >
               {compressing ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
               <span>{compressing ? mt.compressingImage : mt.chooseScreenshot}</span>
             </button>
           ) : (
-            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-black/45 border border-emerald-500/35">
+            <div
+              className="flex items-center gap-3 p-2.5 rounded-xl"
+              style={{ background: 'var(--green-bg)', border: '1px solid var(--green-border)' }}
+            >
               <img
                 src={screenshotData}
                 alt="Payment screenshot preview"
-                className="w-12 h-12 rounded-lg object-cover border border-white/10 shrink-0"
+                className="w-12 h-12 rounded-lg object-cover shrink-0"
+                style={{ border: '1px solid var(--border)' }}
               />
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-emerald-300 truncate">{screenshotName || 'Receipt attached'}</p>
+                <p className="text-xs font-medium truncate" style={{ color: 'var(--green)' }}>
+                  {screenshotName || 'Receipt attached'}
+                </p>
                 <div className="flex items-center gap-3 mt-1">
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="text-[11px] text-amber-300 hover:underline cursor-pointer"
+                    className="text-[11px] hover:underline cursor-pointer"
+                    style={{ color: 'var(--gold2)' }}
                   >
                     {mt.changeScreenshot}
                   </button>
@@ -556,7 +604,8 @@ export default function MomoPayManualPanel({
                       setScreenshotName('');
                       if (fileInputRef.current) fileInputRef.current.value = '';
                     }}
-                    className="text-[11px] text-red-400 hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] hover:underline flex items-center gap-1 cursor-pointer"
+                    style={{ color: 'var(--danger)' }}
                   >
                     <Trash2 size={11} /> {mt.removeScreenshot}
                   </button>
@@ -574,7 +623,7 @@ export default function MomoPayManualPanel({
             placeholder={mt.senderPhoneLabel}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="w-full bg-black/35 border border-white/10 rounded-xl px-3 py-2 text-xs text-stone-200 placeholder:text-stone-500 focus:outline-none focus:border-amber-400/40"
+            className="input-dark w-full rounded-xl px-3 py-2 text-xs"
           />
           <input
             type="text"
@@ -582,7 +631,7 @@ export default function MomoPayManualPanel({
             placeholder={mt.payerNameLabel}
             value={payerName}
             onChange={(e) => setPayerName(e.target.value)}
-            className="w-full bg-black/35 border border-white/10 rounded-xl px-3 py-2 text-xs text-stone-200 placeholder:text-stone-500 focus:outline-none focus:border-amber-400/40"
+            className="input-dark w-full rounded-xl px-3 py-2 text-xs"
           />
         </div>
 
@@ -593,12 +642,15 @@ export default function MomoPayManualPanel({
             placeholder={mt.emailLabel}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full bg-black/35 border border-white/10 rounded-xl px-3 py-2 text-xs text-stone-200 placeholder:text-stone-500 focus:outline-none focus:border-amber-400/40"
+            className="input-dark w-full rounded-xl px-3 py-2 text-xs"
           />
         )}
 
         {errorMessage && (
-          <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-start gap-2">
+          <div
+            className="p-2.5 rounded-xl text-xs flex items-start gap-2"
+            style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger)' }}
+          >
             <AlertCircle size={14} className="mt-0.5 shrink-0" />
             <span>{errorMessage}</span>
           </div>
@@ -609,8 +661,8 @@ export default function MomoPayManualPanel({
           disabled={submitting || compressing || effectiveAmount < minAmount}
           className="w-full py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-55"
           style={{
-            background: 'linear-gradient(135deg, rgba(201,168,76,0.95), rgba(184,134,11,0.95))',
-            color: '#0f0f16',
+            background: 'linear-gradient(135deg, var(--gold2), var(--gold))',
+            color: 'var(--accent-ink)',
             boxShadow: '0 8px 24px rgba(201,168,76,0.24)',
           }}
         >

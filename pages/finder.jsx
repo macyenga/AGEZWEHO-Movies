@@ -8,10 +8,9 @@ import TrendingSearches from '../components/TrendingSearches';
 import FilterNav from '../components/FilterNav';
 import {
   Search, ArrowLeft, ExternalLink, Film, Gamepad2, Newspaper, ShoppingBag,
-  Loader2, AlertTriangle, ChevronRight, Sparkles, Compass, Tv, Hash, BookOpen, TrendingUp, Flame,
+  AlertTriangle, ChevronRight, Compass, Tv,
 } from 'lucide-react';
 import AdBanner from '../components/ads/AdBanner';
-import { TOP_QUERIES, RISING_QUERIES, getQueryUrl } from '../lib/trending';
 import { useLanguage } from '../contexts/LanguageContext';
 
 const SITES = [
@@ -82,9 +81,8 @@ export default function Finder() {
     setClicked({});
   };
 
-  const handleSiteClick = (site) => {
+  const markSiteOpened = (site) => {
     setClicked(c => ({ ...c, [site.name]: true }));
-    window.open(site.url(searched), '_blank');
   };
 
   const sections = results ? Object.entries(results).filter(([, items]) => items.length > 0) : [];
@@ -100,28 +98,29 @@ export default function Finder() {
       />
       <CinematicBackground />
 
-      <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-20 pb-24">
+      <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-28 md:pt-24 pb-24">
         {/* Header */}
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mb-4">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-4">
           <div className="flex items-center gap-3 mb-3">
-            <Link href="/">
-              <motion.div whileHover={{ x: -3 }} className="text-xs" style={{ color: '#6a6a5a' }}>
-                <ArrowLeft size={13} />
-              </motion.div>
+            <Link
+              href="/"
+              aria-label="Back to Home"
+              className="p-1.5 rounded-lg transition-colors hover:opacity-80"
+              style={{ color: 'var(--muted)' }}
+            >
+              <ArrowLeft size={14} />
             </Link>
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center"
-              style={{ background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.25)' }}>
-              <Search size={20} style={{ color: '#c9a84c' }} />
+            <div
+              className="w-10 h-10 rounded-xl flex items-center justify-center"
+              style={{ background: 'var(--accent-bg)', border: '1px solid var(--accent-border)' }}
+            >
+              <Search size={20} style={{ color: 'var(--gold2)' }} />
             </div>
             <div>
-              <h1 className="font-cinzel font-bold text-lg" style={{
-                fontFamily: 'Cinzel,serif',
-                background: 'linear-gradient(135deg,#f5e4a8,#c9a84c)',
-                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-              }}>
+              <h1 className="font-cinzel font-bold text-lg" style={{ fontFamily: 'Cinzel,serif', color: 'var(--gold2)' }}>
                 {t.pages.finder.heading}
               </h1>
-              <p className="text-[10px]" style={{ color: '#6a6a5a' }}>{t.pages.finder.subheading}</p>
+              <p className="text-[11px]" style={{ color: 'var(--muted)' }}>{t.pages.finder.subheading}</p>
             </div>
           </div>
           <div className="divider-gold w-16" />
@@ -129,40 +128,41 @@ export default function Finder() {
 
         {/* Sticky tabs */}
         <FilterNav
-          accent="#c9a84c"
+          accent="var(--gold)"
           maxWidth="3xl"
           active={tab}
-          onSelect={(id) => { setTab(id); setResults(null); setSearched(''); }}
+          onSelect={(id) => {
+            setTab(id);
+            setResults(null);
+            setSearched('');
+          }}
           items={TABS.map(t => ({ id: t.id, label: t.label, icon: t.icon }))}
         />
         <div className="pt-4" />
 
         {/* Search bar */}
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <div className="flex gap-3">
             <div className="relative flex-1">
-              <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#4a4a3a' }} />
+              <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--muted)' }} />
               <input
                 className="input-dark w-full pl-9 pr-4 py-3.5 rounded-xl text-sm"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && (tab === 'site' ? handleSiteSearch() : handleMovieSearch())}
-                placeholder={tab === 'site' ? "Search movies, games, news, shop..." : "Enter a movie or series name..."}
+                placeholder={tab === 'site' ? 'Search movies, games, news, shop...' : 'Enter a movie or series name...'}
+                aria-label={tab === 'site' ? 'Search movies, games, news, shop' : 'Enter a movie or series name'}
                 autoFocus
               />
             </div>
-            <motion.button
-              whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-              onClick={() => tab === 'site' ? handleSiteSearch() : handleMovieSearch()}
-              className="flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold flex-shrink-0"
-              style={{
-                background: 'linear-gradient(135deg,rgba(201,168,76,0.15),rgba(180,140,60,0.08))',
-                border: '1px solid rgba(201,168,76,0.3)',
-                color: '#c9a84c',
-                boxShadow: '0 0 16px rgba(201,168,76,0.06)',
-              }}>
+            <button
+              type="button"
+              data-testid="finder-submit-btn"
+              onClick={() => (tab === 'site' ? handleSiteSearch() : handleMovieSearch())}
+              className="btn-primary flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold flex-shrink-0 cursor-pointer"
+            >
               <Search size={16} /> Search
-            </motion.button>
+            </button>
           </div>
         </motion.div>
 
@@ -176,7 +176,11 @@ export default function Finder() {
                 className="space-y-4">
                 <div className="h-4 shimmer rounded w-1/3 mb-2" />
                 {[...Array(3)].map((_, i) => (
-                  <div key={i} className="flex items-center gap-3 p-4 rounded-xl" style={{ background: 'rgba(255,255,255,0.02)' }}>
+                  <div
+                    key={i}
+                    className="flex items-center gap-3 p-4 rounded-xl"
+                    style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
+                  >
                     <div className="w-10 h-10 shimmer rounded-lg flex-shrink-0" />
                     <div className="flex-1 space-y-2">
                       <div className="h-3 shimmer rounded w-3/4" />
@@ -186,25 +190,47 @@ export default function Finder() {
                 ))}
               </motion.div>
             ) : results && sections.length === 0 ? (
-              <motion.div key="empty" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                className="text-center py-16">
-                <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
-                  style={{ background: 'rgba(201,168,76,0.06)', border: '1px solid rgba(201,168,76,0.12)' }}>
-                  <AlertTriangle size={28} style={{ color: '#4a4a3a' }} />
+              <motion.div
+                key="empty"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="text-center py-14 px-6 rounded-2xl"
+                style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}
+              >
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4"
+                  style={{ background: 'var(--accent-bg)', border: '1px solid var(--accent-border)' }}
+                >
+                  <AlertTriangle size={24} style={{ color: 'var(--gold2)' }} />
                 </div>
-                <p className="text-sm" style={{ color: '#6a6a5a' }}>No results on Agasobanuye.rw</p>
-                <p className="text-[10px] mt-1" style={{ color: '#3a3a2a' }}>Try the Movie Finder tab to search external sites</p>
+                <p className="text-sm font-medium" style={{ color: 'var(--text)' }}>No results on Agasobanuye.rw</p>
+                <p className="text-xs mt-1 mb-5" style={{ color: 'var(--muted)' }}>
+                  Try searching across 15+ external movie sites with Movie Finder
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('movies');
+                  }}
+                  className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+                >
+                  <Film size={14} />
+                  <span>Try Movie Finder for &ldquo;{searched}&rdquo;</span>
+                </button>
               </motion.div>
             ) : results && sections.length > 0 ? (
               <motion.div key="results" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
                 {/* Results header */}
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="text-[9px] px-2 py-0.5 rounded font-semibold uppercase tracking-wider"
-                    style={{ background: 'rgba(201,168,76,0.1)', color: '#c9a84c' }}>
+                  <span
+                    className="text-[10px] px-2 py-0.5 rounded font-semibold uppercase tracking-wider tabular-nums"
+                    style={{ background: 'var(--accent-bg)', color: 'var(--gold2)', border: '1px solid var(--accent-border)' }}
+                  >
                     {totalResults} result{totalResults !== 1 ? 's' : ''}
                   </span>
-                  <span className="text-xs font-semibold" style={{ color: '#e8c87a' }}>"{searched}"</span>
-                  <div className="flex-1" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }} />
+                  <span className="text-xs font-semibold" style={{ color: 'var(--text)' }}>"{searched}"</span>
+                  <div className="flex-1" style={{ borderBottom: '1px solid var(--border)' }} />
                 </div>
                 {sections.map(([type, items]) => {
                   const cfg = RESULT_CONFIG[type];
@@ -216,32 +242,43 @@ export default function Finder() {
                         <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: cfg.color }}>
                           {cfg.section}
                         </span>
-                        <span className="text-[9px]" style={{ color: '#4a4a3a' }}>({items.length})</span>
+                        <span className="text-[10px] tabular-nums" style={{ color: 'var(--muted)' }}>({items.length})</span>
                       </div>
-                      <div className="space-y-1.5">
+                      <div className="space-y-2">
                         {items.map(item => (
                           <Link key={item.id} href={cfg.link(item)}>
-                            <motion.div whileHover={{ x: 4, backgroundColor: 'rgba(255,255,255,0.04)' }}
-                              className="flex items-center gap-3 p-3 rounded-xl transition-all cursor-pointer"
-                              style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                            <div
+                              className="flex items-center gap-3 p-3 rounded-xl transition-all cursor-pointer hover:border-[var(--border2)]"
+                              style={{
+                                background: 'var(--bg-card)',
+                                border: '1px solid var(--border)',
+                                boxShadow: 'var(--shadow-card)',
+                              }}
+                            >
                               {item.poster_url || item.cover_url || item.image_url ? (
-                                <img src={item.poster_url || item.cover_url || item.image_url} alt=""
+                                <img
+                                  src={item.poster_url || item.cover_url || item.image_url}
+                                  alt={item.title || ''}
+                                  referrerPolicy="no-referrer"
                                   className="w-10 h-10 rounded-lg object-cover flex-shrink-0"
-                                  onError={e => e.target.style.display = 'none'} />
+                                  onError={e => e.target.style.display = 'none'}
+                                />
                               ) : (
-                                <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
-                                  style={{ background: 'rgba(255,255,255,0.03)' }}>
-                                  <cfg.icon size={16} style={{ color: cfg.color, opacity: 0.4 }} />
+                                <div
+                                  className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+                                  style={{ background: 'var(--bg-ghost)' }}
+                                >
+                                  <cfg.icon size={16} style={{ color: cfg.color }} />
                                 </div>
                               )}
                               <div className="flex-1 min-w-0">
-                                <p className="text-xs font-medium truncate" style={{ color: '#e8e6f0' }}>{cfg.label(item)}</p>
-                                <p className="text-[9px]" style={{ color: '#4a4a3a' }}>
+                                <p className="text-xs font-semibold truncate" style={{ color: 'var(--text)' }}>{cfg.label(item)}</p>
+                                <p className="text-[11px] truncate" style={{ color: 'var(--muted)' }}>
                                   {item.category || item.author_name || item.seller_name || ''}
                                 </p>
                               </div>
-                              <ChevronRight size={12} style={{ color: '#4a4a3a' }} />
-                            </motion.div>
+                              <ChevronRight size={14} style={{ color: 'var(--muted)' }} />
+                            </div>
                           </Link>
                         ))}
                       </div>
@@ -250,13 +287,21 @@ export default function Finder() {
                 })}
               </motion.div>
             ) : searched && !results ? null : (
-              <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                className="text-center py-16">
-                <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
-                  style={{ background: 'rgba(201,168,76,0.06)', border: '1px solid rgba(201,168,76,0.12)' }}>
-                  <Compass size={28} style={{ color: '#c9a84c' }} />
+              <motion.div
+                key="idle"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="text-center py-14 px-6 rounded-2xl"
+                style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}
+              >
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4"
+                  style={{ background: 'var(--accent-bg)', border: '1px solid var(--accent-border)' }}
+                >
+                  <Compass size={26} style={{ color: 'var(--gold2)' }} />
                 </div>
-                <p className="text-xs" style={{ color: '#4a4a3a' }}>Movies, games, news, shop — all in one place</p>
+                <p className="text-xs font-medium" style={{ color: 'var(--muted)' }}>Movies, games, news, shop — all in one place</p>
               </motion.div>
             )}
           </AnimatePresence>
@@ -266,81 +311,87 @@ export default function Finder() {
         {tab === 'movies' && (
           <AnimatePresence>
             {searched ? (
-              <motion.div key="results" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <motion.div key="results" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="text-[9px] px-2 py-0.5 rounded font-semibold uppercase tracking-wider"
-                    style={{ background: 'rgba(201,168,76,0.1)', color: '#c9a84c' }}>
+                  <span
+                    className="text-[10px] px-2 py-0.5 rounded font-semibold uppercase tracking-wider tabular-nums"
+                    style={{ background: 'var(--accent-bg)', color: 'var(--gold2)', border: '1px solid var(--accent-border)' }}
+                  >
                     {SITES.length} sites
                   </span>
-                  <span className="text-xs font-semibold" style={{ color: '#e8c87a' }}>"{searched}"</span>
-                  <div className="flex-1" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }} />
+                  <span className="text-xs font-semibold" style={{ color: 'var(--text)' }}>"{searched}"</span>
+                  <div className="flex-1" style={{ borderBottom: '1px solid var(--border)' }} />
                 </div>
 
                 <div className="flex items-center gap-2 mb-4 mt-4">
-                  <div className="w-1 h-4 rounded-full" style={{ background: '#22c55e' }} />
-                  <Tv size={13} style={{ color: '#22c55e' }} />
-                  <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: '#22c55e' }}>Agasobanuye</span>
-                  <span className="text-[9px]" style={{ color: '#4a4a3a' }}>({SITES.length} sites)</span>
+                  <div className="w-1 h-4 rounded-full" style={{ background: 'var(--green)' }} />
+                  <Tv size={13} style={{ color: 'var(--green)' }} />
+                  <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--green)' }}>Agasobanuye</span>
+                  <span className="text-[10px] tabular-nums" style={{ color: 'var(--muted)' }}>({SITES.length} sites)</span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {SITES.map((site, i) => (
-                    <motion.button key={site.name}
-                      initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.03 }}
-                      whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.96 }}
-                      onClick={() => handleSiteClick(site)}
-                      className="relative flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-medium text-left overflow-hidden transition-all"
+                    <motion.a
+                      key={site.name}
+                      href={site.url(searched)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: Math.min(i * 0.02, 0.2) }}
+                      whileHover={{ y: -2 }}
+                      onClick={() => markSiteOpened(site)}
+                      className="relative flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-medium text-left overflow-hidden transition-all cursor-pointer no-underline"
                       style={{
-                        background: clicked[site.name] ? `${site.color}22` : 'rgba(255,255,255,0.03)',
-                        border: `1px solid ${clicked[site.name] ? site.color + '50' : 'rgba(255,255,255,0.08)'}`,
-                        color: clicked[site.name] ? site.color : '#b8b4a8',
-                      }}>
-                      <motion.div className="absolute inset-0 pointer-events-none"
-                        style={{ background: `linear-gradient(105deg,transparent 30%,${site.color}08 50%,transparent 70%)` }}
-                        animate={{ x: ['-100%', '200%'] }}
-                        transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut', repeatDelay: 1 + i * 0.2 }} />
+                        background: clicked[site.name] ? 'var(--accent-bg)' : 'var(--bg-card)',
+                        border: `1px solid ${clicked[site.name] ? 'var(--accent-border)' : 'var(--border)'}`,
+                        color: clicked[site.name] ? 'var(--gold2)' : 'var(--text)',
+                        boxShadow: 'var(--shadow-card)',
+                      }}
+                    >
                       <span className="text-lg flex-shrink-0">{site.icon}</span>
                       <div className="flex-1 min-w-0 relative z-10">
                         <div className="font-semibold text-xs truncate">{site.name}</div>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="text-[8px] px-1.5 py-0.5 rounded"
+                          <span
+                            className="text-[9px] px-1.5 py-0.5 rounded font-semibold"
                             style={{
-                              background: site.badge === 'Very Active' ? 'rgba(34,197,94,0.15)' : 'rgba(59,130,246,0.12)',
-                              color: site.badge === 'Very Active' ? '#22c55e' : '#60a5fa',
-                            }}>{site.badge}</span>
+                              background: site.badge === 'Very Active' ? 'var(--green-bg)' : 'var(--blue-bg)',
+                              color: site.badge === 'Very Active' ? 'var(--green)' : 'var(--blue)',
+                            }}
+                          >
+                            {site.badge}
+                          </span>
                           {clicked[site.name] && (
-                            <span className="text-[8px]" style={{ color: site.color, opacity: 0.8 }}>Opened ✓</span>
+                            <span className="text-[9px] font-semibold" style={{ color: 'var(--gold2)' }}>Opened ✓</span>
                           )}
                         </div>
                       </div>
-                      <ExternalLink size={12} className="relative z-10 flex-shrink-0" style={{ opacity: 0.5 }} />
-                    </motion.button>
+                      <ExternalLink size={12} className="relative z-10 flex-shrink-0" style={{ color: 'var(--muted)' }} />
+                    </motion.a>
                   ))}
                 </div>
 
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
-                  className="mt-6 text-center">
-                  <motion.button
-                    whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
-                    onClick={() => SITES.forEach((s, i) => setTimeout(() => handleSiteClick(s), i * 300))}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-semibold"
-                    style={{ background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.25)', color: '#c9a84c' }}>
-                    Open All Sites at Once
-                  </motion.button>
-                  <p className="text-[10px] mt-2" style={{ color: '#3a3a2a' }}>
-                    Will open {SITES.length} tabs — make sure popups are allowed
-                  </p>
-                </motion.div>
+                <p className="text-[11px] mt-5 text-center" style={{ color: 'var(--muted)' }}>
+                  Click any verified directory card above to search directly in a new tab.
+                </p>
               </motion.div>
             ) : (
-              <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                className="text-center py-16">
-                <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
-                  style={{ background: 'rgba(201,168,76,0.06)', border: '1px solid rgba(201,168,76,0.12)' }}>
-                  <Film size={28} style={{ color: '#c9a84c' }} />
+              <motion.div
+                key="idle"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-center py-14 px-6 rounded-2xl"
+                style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}
+              >
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4"
+                  style={{ background: 'var(--accent-bg)', border: '1px solid var(--accent-border)' }}
+                >
+                  <Film size={26} style={{ color: 'var(--gold2)' }} />
                 </div>
-                <p className="text-xs" style={{ color: '#4a4a3a' }}>Search across 15+ Kinyarwanda movie sites</p>
+                <p className="text-xs font-medium" style={{ color: 'var(--muted)' }}>Search across 15+ Kinyarwanda movie sites</p>
               </motion.div>
             )}
           </AnimatePresence>

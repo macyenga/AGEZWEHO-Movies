@@ -25,30 +25,13 @@ export default function Document() {
   <meta name="theme-color" content="#c9a84c" />
   <meta name="msapplication-TileColor" content="#0a0a0f" />
 
-  {/* Primary SEO */}
-  <meta name="description" content="Agasobanuye.rw — Rwanda's #1 home for Agasobanuye movies, Live TV channels, multi-language Movie Subtitles & AI Subtitle Studio (Kinyarwanda, English, French, Swahili)." />
-  <meta name="keywords" content="agasobanuye rocky 2026, agasobanuye 2026, agasobanuye sankara 2026, agasobanuye gashya 2026 netflix, agasobanuye agent kim, movie subtitles Rwanda, Kinyarwanda subtitles, subtitle studio, SRT VTT translator, Swahili subtitles, French subtitles, live TV Rwanda, Kigali live channels, Agasobanuye" />
+  {/* Primary SEO (page-specific description, keywords, OG & Twitter tags are injected per route via SEOHead) */}
   <meta name="author" content="Agasobanuye.rw" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="googlebot" content="index, follow" />
   <meta name="language" content="Kinyarwanda, English, French, Swahili, Kirundi" />
   <meta name="revisit-after" content="3 days" />
   <meta name="rating" content="general" />
-
-  {/* Open Graph */}
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Agasobanuye.rw" />
-  <meta property="og:title" content="Agasobanuye.rw — Filime z'Agasobanuye, Subtitles Studio &amp; Live TV" />
-  <meta property="og:description" content="Rwanda's home for Agasobanuye movies, Live Rwanda TV channels, official movie subtitles (.SRT/.VTT) and multi-language Subtitle Studio." />
-  <meta property="og:url" content="https://agasobanuye.rw" />
-  <meta property="og:image" content="https://agasobanuye.rw/og-image.svg" />
-  <meta property="og:locale" content="rw_RW" />
-
-  {/* Twitter */}
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Agasobanuye.rw — Filime z'Agasobanuye, Subtitles Studio &amp; Live TV" />
-  <meta name="twitter:description" content="Rwanda's home for Agasobanuye movies, Live Rwanda TV, and multi-language movie subtitles (.SRT/.VTT)." />
-  <meta name="twitter:image" content="https://agasobanuye.rw/og-image.svg" />
 
   {/* Mobile */}
   <meta name="mobile-web-app-capable" content="yes" />

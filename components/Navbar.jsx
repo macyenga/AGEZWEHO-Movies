@@ -34,6 +34,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 import GlobalSearchInput from './GlobalSearchInput';
 import LanguageSwitcher from './LanguageSwitcher';
+import { getUserContactSummary } from '../lib/auth-helpers';
 
 export default function Navbar() {
   const router = useRouter();
@@ -355,7 +356,7 @@ export default function Navbar() {
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 className="flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
-                title={user.email}
+                title={getUserContactSummary(user).displayName}
                 style={{ color: 'var(--text2)', border: '1px solid var(--border)' }}
               >
                 <User size={12} style={{ color: isLight ? '#15803d' : '#4ade80' }} />
@@ -525,7 +526,7 @@ export default function Navbar() {
               {user ? (
                 <>
                   <div className="flex items-center gap-2 px-4 py-2 text-xs" style={{ color: 'var(--muted)' }}>
-                    <User size={13} /> {user.email}
+                    <User size={13} /> {getUserContactSummary(user).displayName}
                   </div>
                   {isAdmin && (
                     <Link href="/admin" onClick={() => setMobileOpen(false)}>

@@ -21,6 +21,12 @@ import {
   resolvePreviewSourcesWithTrailerFallback,
   extractExternalDomain,
 } from '../lib/editorial';
+import { useSubtitleProfile } from '../hooks/useSubtitleProfile';
+import {
+  findPreferredSubtitleTrack,
+  getSubtitleOverlayStyleProps,
+} from '../lib/subtitle-profile';
+import Link from 'next/link';
 
 const GOLD = 'var(--gold)';
 const GOLD_LIGHT = 'var(--gold2)';
@@ -57,11 +63,31 @@ export default function SmartMediaPlayer({
   autoPlayMuted = true,
   onClose = null,
 }) {
+  const { preferences, savedTracks } = useSubtitleProfile();
   const sources = useMemo(() => resolvePreviewSourcesWithTrailerFallback(movie), [movie]);
   const movieTracks = useMemo(
     () => normalizeSubtitles(movie?.subtitles, movie?.subtitle_url, movie?.language || 'Kinyarwanda'),
     [movie?.subtitles, movie?.subtitle_url, movie?.language]
   );
+
+  const profileTracks = useMemo(() => {
+    const movieTitleLower = String(movie?.title || '').trim().toLowerCase();
+    return (savedTracks || [])
+      .filter((tr) => {
+        if (!tr?.rawText) return false;
+        if (movie?.id && tr.movieId && tr.movieId === movie.id) return true;
+        if (movieTitleLower && tr.title && movieTitleLower.includes(tr.title.toLowerCase())) return true;
+        return !movie?.id;
+      })
+      .map((tr) => ({
+        id: `profile-${tr.id}`,
+        language: tr.targetLanguage || 'Kinyarwanda',
+        label: `${tr.title} · ${tr.targetLanguage} (Profile)`,
+        url: '',
+        format: 'vtt',
+        rawText: srtToVtt(tr.rawText),
+      }));
+  }, [savedTracks, movie?.id, movie?.title]);
 
   const [selectedSourceId, setSelectedSourceId] = useState(initialSourceId || sources[0]?.id || '');
   const [localTracks, setLocalTracks] = useState([]);
@@ -77,10 +103,21 @@ export default function SmartMediaPlayer({
   const videoRef = useRef(null);
   const fileInputRef = useRef(null);
   const blobUrlsRef = useRef([]);
+  const userTouchedSubtitleRef = useRef(false);
 
   const allTracks = useMemo(
-    () => [...movieTracks, ...(Array.isArray(extraTracks) ? extraTracks : []), ...localTracks],
-    [movieTracks, extraTracks, localTracks]
+    () => [
+      ...movieTracks,
+      ...profileTracks,
+      ...(Array.isArray(extraTracks) ? extraTracks : []),
+      ...localTracks,
+    ],
+    [movieTracks, profileTracks, extraTracks, localTracks]
+  );
+
+  const overlayStyleProps = useMemo(
+    () => getSubtitleOverlayStyleProps(preferences),
+    [preferences]
   );
 
   useEffect(() => {
@@ -94,10 +131,21 @@ export default function SmartMediaPlayer({
   useEffect(() => {
     if (initialSubtitleId && allTracks.some((t) => t.id === initialSubtitleId)) {
       setSelectedSubId(initialSubtitleId);
-    } else if (selectedSubId !== 'off' && !allTracks.some((t) => t.id === selectedSubId)) {
+      return;
+    }
+
+    if (!userTouchedSubtitleRef.current && preferences.autoApplyInPlayer && allTracks.length > 0) {
+      const preferred = findPreferredSubtitleTrack(allTracks, preferences);
+      if (preferred && preferred.id !== selectedSubId) {
+        setSelectedSubId(preferred.id);
+        return;
+      }
+    }
+
+    if (selectedSubId !== 'off' && !allTracks.some((t) => t.id === selectedSubId)) {
       setSelectedSubId(allTracks[0]?.id || 'off');
     }
-  }, [initialSubtitleId, allTracks, selectedSubId]);
+  }, [initialSubtitleId, allTracks, selectedSubId, preferences]);
 
   useEffect(() => {
     return () => {
@@ -389,13 +437,8 @@ export default function SmartMediaPlayer({
             className="pointer-events-none absolute inset-x-4 bottom-10 flex justify-center"
           >
             <div
-              className="max-w-xl px-3.5 py-1.5 rounded-lg text-center text-xs sm:text-sm font-semibold leading-snug whitespace-pre-line"
-              style={{
-                background: 'rgba(6,6,12,0.84)',
-                color: '#ffffff',
-                textShadow: '0 1px 2px rgba(0,0,0,0.9)',
-                border: '1px solid rgba(255,255,255,0.12)',
-              }}
+              className={`max-w-xl px-3.5 py-1.5 rounded-lg text-center font-semibold leading-snug whitespace-pre-line ${overlayStyleProps.fontSizeClass}`}
+              style={overlayStyleProps.style}
             >
               {activeCueText}
             </div>
@@ -416,7 +459,10 @@ export default function SmartMediaPlayer({
 
           <button
             type="button"
-            onClick={() => setSelectedSubId('off')}
+            onClick={() => {
+              userTouchedSubtitleRef.current = true;
+              setSelectedSubId('off');
+            }}
             className="px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer transition-colors"
             style={
               selectedSubId === 'off'
@@ -433,7 +479,10 @@ export default function SmartMediaPlayer({
               <button
                 key={tr.id}
                 type="button"
-                onClick={() => setSelectedSubId(tr.id)}
+                onClick={() => {
+                  userTouchedSubtitleRef.current = true;
+                  setSelectedSubId(tr.id);
+                }}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer transition-colors"
                 style={
                   active
@@ -456,7 +505,13 @@ export default function SmartMediaPlayer({
           })}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Link
+            href="/subtitles"
+            className="btn-ghost inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium"
+          >
+            <span>Subtitle Profile</span>
+          </Link>
           <input
             ref={fileInputRef}
             type="file"
@@ -480,7 +535,7 @@ export default function SmartMediaPlayer({
             <span>Load .SRT / .VTT</span>
           </button>
 
-          {activeTrack && (
+          {activeTrack && activeTrack.url && (
             <a
               href={activeTrack.url}
               download={`${(movie.title || 'subtitle').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${activeTrack.language.toLowerCase()}.vtt`}

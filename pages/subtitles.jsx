@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { ArrowLeft, Subtitles, Download, Languages, Sparkles, Globe } from 'lucide-react';
 import SEOHead from '../components/SEOHead';
 import CinematicBackground from '../components/CinematicBackground';
 import OfficialSubtitleStudio from '../components/OfficialSubtitleStudio';
+import SubtitleProfilePanel from '../components/SubtitleProfilePanel';
 import { OFFICIAL_SUBTITLE_LANGUAGES, STUDIO_TARGET_LANGUAGES } from '../lib/subtitles';
 
 const SUBTITLES_JSON_LD = [
@@ -51,6 +53,7 @@ export default function SubtitlesPage() {
   const router = useRouter();
   const initialQuery = typeof router.query.q === 'string' ? router.query.q : '';
   const sourceLanguages = OFFICIAL_SUBTITLE_LANGUAGES.filter((l) => l.id !== 'all');
+  const [selectedProfileTrack, setSelectedProfileTrack] = useState(null);
 
   return (
     <div className="min-h-screen bg-deep">
@@ -93,7 +96,7 @@ export default function SubtitlesPage() {
                   Official Subtitles &amp; Multi-Language Subtitle Studio
                 </h1>
                 <p className="text-xs sm:text-sm mt-0.5 max-w-2xl" style={{ color: 'var(--text2)' }}>
-                  Search official movie and series subtitles across 11+ languages, translate cue lines into Kinyarwanda, English, French, Swahili, or Kirundi, and download ready-to-play .SRT or .VTT tracks.
+                  Search official movie and series subtitles across 11+ languages, translate cue lines into Kinyarwanda, English, French, Swahili, or Kirundi, and save tracks to your Subtitle Profile.
                 </p>
               </div>
             </div>
@@ -158,7 +161,14 @@ export default function SubtitlesPage() {
           </Link>
         </section>
 
-        <OfficialSubtitleStudio initialQuery={initialQuery} />
+        <SubtitleProfilePanel
+          onLoadTrackInStudio={(track) => setSelectedProfileTrack({ ...track, _loadNonce: Date.now() })}
+        />
+
+        <OfficialSubtitleStudio
+          initialQuery={initialQuery}
+          externalTrackToLoad={selectedProfileTrack}
+        />
       </div>
     </div>
   );

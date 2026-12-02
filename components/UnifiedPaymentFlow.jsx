@@ -229,7 +229,8 @@ export default function UnifiedPaymentFlow({
         <div
           role="tablist"
           aria-label="Payment method"
-          className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-black/45 border border-white/10"
+          className="grid grid-cols-3 gap-1.5 p-1 rounded-xl"
+          style={{ background: 'var(--bg-card-subtle)', border: '1px solid var(--border)' }}
         >
           <button
             type="button"
@@ -240,14 +241,16 @@ export default function UnifiedPaymentFlow({
               setPaymentMethod('manual');
               setErrorMessage('');
             }}
-            className={`py-2 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className="py-2 px-1.5 sm:px-2 rounded-lg text-[10px] sm:text-[11px] font-semibold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+            style={
               paymentMethod === 'manual'
-                ? 'bg-amber-400/20 text-amber-200 border border-amber-400/40'
-                : 'text-stone-400 hover:text-stone-200 border border-transparent'
-            }`}
+                ? { background: 'var(--accent-bg)', color: 'var(--gold2)', border: '1px solid var(--accent-border)' }
+                : { background: 'transparent', color: 'var(--muted)', border: '1px solid transparent' }
+            }
           >
-            <QrCode size={13} />
-            <span className="truncate">{t.momoManual.tabManual}</span>
+            <QrCode size={12} className="shrink-0" />
+            <span className="sm:hidden">MoMo 156833</span>
+            <span className="hidden sm:inline">{t.momoManual.tabManual}</span>
           </button>
           <button
             type="button"
@@ -258,14 +261,16 @@ export default function UnifiedPaymentFlow({
               setPaymentMethod('paypack');
               setErrorMessage('');
             }}
-            className={`py-2 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className="py-2 px-1.5 sm:px-2 rounded-lg text-[10px] sm:text-[11px] font-semibold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+            style={
               paymentMethod === 'paypack'
-                ? 'bg-amber-400/20 text-amber-200 border border-amber-400/40'
-                : 'text-stone-400 hover:text-stone-200 border border-transparent'
-            }`}
+                ? { background: 'var(--accent-bg)', color: 'var(--gold2)', border: '1px solid var(--accent-border)' }
+                : { background: 'transparent', color: 'var(--muted)', border: '1px solid transparent' }
+            }
           >
-            <Zap size={13} />
-            <span className="truncate">{t.momoManual.tabGateway}</span>
+            <Zap size={12} className="shrink-0" />
+            <span className="sm:hidden">Auto Push</span>
+            <span className="hidden sm:inline">{t.momoManual.tabGateway}</span>
           </button>
           <button
             type="button"
@@ -276,14 +281,16 @@ export default function UnifiedPaymentFlow({
               setPaymentMethod('abroad');
               setErrorMessage('');
             }}
-            className={`py-2 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className="py-2 px-1.5 sm:px-2 rounded-lg text-[10px] sm:text-[11px] font-semibold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+            style={
               paymentMethod === 'abroad'
-                ? 'bg-sky-500/20 text-sky-200 border border-sky-400/40'
-                : 'text-stone-400 hover:text-stone-200 border border-transparent'
-            }`}
+                ? { background: 'var(--blue-bg)', color: 'var(--blue)', border: '1px solid var(--blue-border)' }
+                : { background: 'transparent', color: 'var(--muted)', border: '1px solid transparent' }
+            }
           >
-            <Globe size={13} />
-            <span className="truncate">Abroad / Global</span>
+            <Globe size={12} className="shrink-0" />
+            <span className="sm:hidden">Abroad</span>
+            <span className="hidden sm:inline">Abroad / Global</span>
           </button>
         </div>
       )}
@@ -310,32 +317,36 @@ export default function UnifiedPaymentFlow({
       ) : paymentMethod === 'abroad' ? (
         <div
           data-testid="abroad-support-panel"
-          className="p-4 sm:p-5 rounded-xl bg-black/35 border border-sky-400/25 space-y-4"
+          className="p-4 sm:p-5 rounded-xl space-y-4"
+          style={{ background: 'var(--bg-card-subtle)', border: '1px solid var(--blue-border)' }}
         >
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold text-sky-300 uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--blue)' }}>
               <Globe size={14} />
               <span>Support From Abroad (Diaspora &amp; International)</span>
             </div>
-            <p className="text-xs text-stone-300 leading-relaxed">
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--text2)' }}>
               Outside Rwanda? Send support via{' '}
-              <strong className="text-amber-200">{ABROAD_TRANSFER_APPS.join(', ')}</strong> directly to Rwanda MTN Mobile Money, or talk to us directly on Telegram for card/PayPal/Wise help.
+              <strong style={{ color: 'var(--gold2)' }}>{ABROAD_TRANSFER_APPS.join(', ')}</strong> directly to Rwanda MTN Mobile Money, or talk to us directly on Telegram for card/PayPal/Wise help.
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-black/45 border border-white/10 space-y-2 text-xs">
+          <div
+            className="p-3.5 rounded-xl space-y-2 text-xs"
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
+          >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-stone-400">Country / Network</span>
-              <span className="font-semibold text-stone-100">Rwanda · MTN Mobile Money</span>
+              <span style={{ color: 'var(--muted)' }}>Country / Network</span>
+              <span className="font-semibold" style={{ color: 'var(--text)' }}>Rwanda · MTN Mobile Money</span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-stone-400">Recipient Name</span>
-              <span className="font-semibold text-amber-200">{merchantName}</span>
+              <span style={{ color: 'var(--muted)' }}>Recipient Name</span>
+              <span className="font-semibold" style={{ color: 'var(--gold2)' }}>{merchantName}</span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-stone-400">Phone / Telegram</span>
+              <span style={{ color: 'var(--muted)' }}>Phone / Telegram</span>
               <div className="flex items-center gap-2">
-                <span className="font-mono font-bold text-sky-300">{socialCfg.telegramPhone}</span>
+                <span className="font-mono font-bold tabular-nums" style={{ color: 'var(--blue)' }}>{socialCfg.telegramPhone}</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -343,9 +354,9 @@ export default function UnifiedPaymentFlow({
                     setCopiedPhone(true);
                     setTimeout(() => setCopiedPhone(false), 2000);
                   }}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold bg-white/10 hover:bg-white/15 text-stone-100 cursor-pointer"
+                  className="btn-ghost inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold cursor-pointer"
                 >
-                  {copiedPhone ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
+                  {copiedPhone ? <Check size={11} style={{ color: 'var(--green)' }} /> : <Copy size={11} />}
                   <span>{copiedPhone ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
@@ -384,10 +395,14 @@ export default function UnifiedPaymentFlow({
             </a>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px] text-stone-400">
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px]"
+            style={{ borderTop: '1px solid var(--border-subtle)', color: 'var(--muted)' }}
+          >
             <a
               href={`mailto:${socialCfg.contactEmail}`}
-              className="inline-flex items-center gap-1.5 text-amber-300 hover:underline"
+              className="inline-flex items-center gap-1.5 hover:underline"
+              style={{ color: 'var(--gold2)' }}
             >
               <Mail size={12} />
               <span>{socialCfg.contactEmail}</span>
@@ -403,17 +418,24 @@ export default function UnifiedPaymentFlow({
                 <div className="flex items-center justify-between mb-1.5">
                   <label
                     htmlFor={phoneInputId}
-                    className="text-[11px] font-semibold uppercase tracking-wider text-stone-300 flex items-center gap-1.5"
+                    className="text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5"
+                    style={{ color: 'var(--text2)' }}
                   >
-                    <Smartphone size={13} className="text-amber-400" /> {t.donateModal.phoneLabel}
+                    <Smartphone size={13} style={{ color: 'var(--gold)' }} /> {t.donateModal.phoneLabel}
                   </label>
                   {isMtn && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-300 border border-yellow-500/30">
+                    <span
+                      className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                      style={{ background: 'var(--warn-bg)', color: 'var(--warn)', border: '1px solid var(--warn-border)' }}
+                    >
                       MTN MoMo
                     </span>
                   )}
                   {isAirtel && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/30">
+                    <span
+                      className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                      style={{ background: 'var(--danger-bg)', color: 'var(--danger)', border: '1px solid var(--danger-border)' }}
+                    >
                       Airtel Money
                     </span>
                   )}
@@ -427,11 +449,11 @@ export default function UnifiedPaymentFlow({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   disabled={status === 'initiating'}
-                  className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-stone-100 placeholder:text-stone-500 focus:outline-none focus:border-amber-400"
+                  className="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm"
                 />
-                <p className="text-[10px] text-stone-400 mt-1.5">
+                <p className="text-[10px] mt-1.5" style={{ color: 'var(--muted)' }}>
                   {t.donateModal.paypackPromptHelp}{' '}
-                  <strong className="text-amber-300">&quot;{merchantName}&quot;</strong>.
+                  <strong style={{ color: 'var(--gold2)' }}>&quot;{merchantName}&quot;</strong>.
                 </p>
               </div>
 
@@ -444,7 +466,7 @@ export default function UnifiedPaymentFlow({
                       placeholder={t.supportForm.namePlaceholder}
                       value={payerName}
                       onChange={(e) => setPayerName(e.target.value)}
-                      className="w-full bg-black/35 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-stone-200 placeholder:text-stone-500 focus:outline-none focus:border-amber-400/40"
+                      className="input-dark w-full rounded-xl px-3.5 py-2 text-xs"
                     />
                   )}
                   {showEmail && (
@@ -454,14 +476,17 @@ export default function UnifiedPaymentFlow({
                       placeholder={t.supportForm.emailPlaceholder}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full bg-black/35 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-stone-200 placeholder:text-stone-500 focus:outline-none focus:border-amber-400/40"
+                      className="input-dark w-full rounded-xl px-3.5 py-2 text-xs"
                     />
                   )}
                 </div>
               )}
 
               {errorMessage && (
-                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-start gap-2">
+                <div
+                  className="p-3 rounded-xl text-xs flex items-start gap-2"
+                  style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger)' }}
+                >
                   <AlertCircle size={15} className="mt-0.5 flex-shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
@@ -472,8 +497,8 @@ export default function UnifiedPaymentFlow({
                 disabled={status === 'initiating' || effectiveAmount < minAmount}
                 className="w-full py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
                 style={{
-                  background: 'linear-gradient(135deg, rgba(201,168,76,0.95), rgba(184,134,11,0.95))',
-                  color: '#0f0f16',
+                  background: 'linear-gradient(135deg, var(--gold2), var(--gold))',
+                  color: 'var(--accent-ink)',
                   boxShadow: '0 8px 24px rgba(201,168,76,0.28)',
                 }}
               >
@@ -491,37 +516,49 @@ export default function UnifiedPaymentFlow({
               </button>
             </form>
           ) : status === 'waiting_pin' ? (
-            <div className="p-5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-center space-y-3">
-              <div className="w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-amber-500/20 border border-amber-500/40 animate-pulse">
-                <Smartphone size={24} className="text-amber-300" />
+            <div
+              className="p-5 rounded-xl text-center space-y-3"
+              style={{ background: 'var(--accent-bg)', border: '1px solid var(--accent-border)' }}
+            >
+              <div
+                className="w-12 h-12 rounded-full mx-auto flex items-center justify-center animate-pulse"
+                style={{ background: 'var(--warn-bg)', border: '1px solid var(--warn-border)' }}
+              >
+                <Smartphone size={24} style={{ color: 'var(--gold2)' }} />
               </div>
-              <h4 className="font-bold text-sm text-amber-200">{t.supportForm.approveTitle}</h4>
-              <p className="text-xs text-stone-300">
+              <h4 className="font-bold text-sm" style={{ color: 'var(--gold2)' }}>{t.supportForm.approveTitle}</h4>
+              <p className="text-xs" style={{ color: 'var(--text2)' }}>
                 {normalizedPhone || phone} · <strong>{formatRwf(effectiveAmount)}</strong> →{' '}
                 <strong>&quot;{merchantName}&quot;</strong>
               </p>
-              <div className="flex items-center justify-center gap-2 text-[11px] text-amber-300">
+              <div className="flex items-center justify-center gap-2 text-[11px]" style={{ color: 'var(--gold2)' }}>
                 <Loader2 size={13} className="animate-spin" />
                 <span>{t.donateModal.waitingConfirmation}</span>
               </div>
               <button
                 type="button"
                 onClick={handleReset}
-                className="px-3 py-1.5 rounded-lg text-xs bg-white/5 hover:bg-white/10 text-stone-300 cursor-pointer"
+                className="btn-ghost px-3 py-1.5 rounded-lg text-xs cursor-pointer"
               >
                 {t.supportForm.changeNumber}
               </button>
             </div>
           ) : status === 'completed' ? (
-            <div className="p-5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-3">
-              <CheckCircle2 size={36} className="text-emerald-400 mx-auto" />
-              <h4 className="font-bold text-base text-emerald-300">{t.supportForm.successTitle}</h4>
-              <p className="text-xs text-stone-300">
+            <div
+              className="p-5 rounded-xl text-center space-y-3"
+              style={{ background: 'var(--green-bg)', border: '1px solid var(--green-border)' }}
+            >
+              <CheckCircle2 size={36} className="mx-auto" style={{ color: 'var(--green)' }} />
+              <h4 className="font-bold text-base" style={{ color: 'var(--green)' }}>{t.supportForm.successTitle}</h4>
+              <p className="text-xs" style={{ color: 'var(--text2)' }}>
                 Murakoze cyane! <strong>{formatRwf(effectiveAmount)}</strong> →{' '}
                 <strong>{merchantName}</strong>
               </p>
               {paypackRef && (
-                <div className="text-[11px] font-mono text-emerald-200/80 bg-black/30 px-3 py-1.5 rounded-lg inline-block">
+                <div
+                  className="text-[11px] font-mono px-3 py-1.5 rounded-lg inline-block"
+                  style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--green)' }}
+                >
                   Ref: {paypackRef}
                 </div>
               )}
@@ -529,19 +566,23 @@ export default function UnifiedPaymentFlow({
                 <button
                   type="button"
                   onClick={onDone || handleReset}
-                  className="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/40 cursor-pointer"
+                  className="w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer"
+                  style={{ background: 'var(--green-bg)', border: '1px solid var(--green-border)', color: 'var(--green)' }}
                 >
                   {onDone ? t.donateModal.done : t.supportForm.sendAnother}
                 </button>
               </div>
             </div>
           ) : (
-            <div className="p-4 rounded-xl bg-stone-900/70 border border-stone-700/70 space-y-3">
+            <div
+              className="p-4 rounded-xl space-y-3"
+              style={{ background: 'var(--bg-card-subtle)', border: '1px solid var(--border)' }}
+            >
               <div className="flex items-start gap-2.5">
-                <AlertCircle size={18} className="text-amber-400 flex-shrink-0 mt-0.5" />
+                <AlertCircle size={18} className="flex-shrink-0 mt-0.5" style={{ color: 'var(--warn)' }} />
                 <div>
-                  <h4 className="text-xs font-bold text-stone-200">{t.supportForm.noticeTitle}</h4>
-                  <p className="text-[11px] text-stone-400 mt-0.5">
+                  <h4 className="text-xs font-bold" style={{ color: 'var(--text)' }}>{t.supportForm.noticeTitle}</h4>
+                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--muted)' }}>
                     {infoMessage || errorMessage || resolvedWhatsappButtonText}
                   </p>
                 </div>
@@ -549,7 +590,8 @@ export default function UnifiedPaymentFlow({
               <button
                 type="button"
                 onClick={handleReset}
-                className="text-xs text-amber-300 hover:text-amber-200 underline cursor-pointer"
+                className="text-xs underline cursor-pointer"
+                style={{ color: 'var(--gold2)' }}
               >
                 {t.supportForm.tryAnotherNumber}
               </button>
@@ -557,7 +599,7 @@ export default function UnifiedPaymentFlow({
           )}
 
           {showWhatsappButton && (
-            <div className="pt-3 border-t border-white/10">
+            <div className="pt-3" style={{ borderTop: '1px solid var(--border-subtle)' }}>
               <a
                 href={resolvedWhatsappUrl}
                 target="_blank"
@@ -579,12 +621,16 @@ export default function UnifiedPaymentFlow({
       )}
 
       {showFooter && (
-        <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[9px] text-stone-500">
+        <div
+          className="pt-3 flex items-center justify-between text-[10px]"
+          style={{ borderTop: '1px solid var(--border-subtle)', color: 'var(--muted)' }}
+        >
           <a
             href="https://payments.paypack.rw"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-amber-400 flex items-center gap-1 transition-colors"
+            className="flex items-center gap-1 transition-colors hover:underline"
+            style={{ color: 'var(--muted)' }}
           >
             <span>{t.supportForm.poweredBy} (payments.paypack.rw)</span>
             <ExternalLink size={9} />

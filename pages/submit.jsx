@@ -153,24 +153,21 @@ export default function Submit() {
       <CinematicBackground />
       <motion.div initial={{ opacity:0, scale:0.9 }} animate={{ opacity:1, scale:1 }}
         className="relative z-10 text-center px-6 max-w-md">
-        <motion.div animate={{ scale:[1,1.15,1] }} transition={{ repeat:Infinity, duration:2 }}>
-          <CheckCircle2 size={56} className="mx-auto mb-4" style={{ color:'#22c55e' }} />
-        </motion.div>
-        <h2 className="font-cinzel text-2xl mb-3" style={{ fontFamily:'Cinzel,serif', color:'#22c55e' }}>Movie Submitted!</h2>
-        <p className="text-sm mb-6" style={{ color:'#8a8778' }}>
+        <CheckCircle2 size={56} className="mx-auto mb-4" style={{ color:'var(--green)' }} />
+        <h2 className="font-cinzel text-2xl mb-3" style={{ fontFamily:'Cinzel,serif', color:'var(--green)' }}>Movie Submitted!</h2>
+        <p className="text-sm mb-6" style={{ color:'var(--text2)' }}>
           {submittedBy ? `Thank you ${submittedBy}!` : 'Thank you!'} Your movie is waiting for admin review.
         </p>
         <div className="flex gap-3 justify-center">
           <Link href="/">
             <motion.div whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
-              style={{ background:'rgba(201,168,76,0.12)', border:'1px solid rgba(201,168,76,0.3)', color:'#c9a84c' }}>
+              style={{ background:'var(--gold)', color:'var(--accent-ink)' }}>
               <Film size={14} /> Browse Agasobanuye
             </motion.div>
           </Link>
-          <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }} onClick={() => setSuccess(false)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
-            style={{ background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.08)', color:'#8a8778' }}>
+          <motion.button type="button" whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }} onClick={() => setSuccess(false)}
+            className="btn-ghost inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">
             <Plus size={14} /> Add Another
           </motion.button>
         </div>
@@ -191,22 +188,21 @@ export default function Submit() {
         {/* Header */}
         <motion.div initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} className="mb-4">
           <div className="flex items-center gap-3 mb-3">
-            <Link href="/">
-              <motion.div whileHover={{ x:-3 }} className="text-xs" style={{ color:'#6a6a5a' }}>
+            <Link href="/" aria-label="Back to home">
+              <motion.div whileHover={{ x:-3 }} className="text-xs" style={{ color:'var(--muted)' }}>
                 <ArrowLeft size={13} />
               </motion.div>
             </Link>
             <div className="w-10 h-10 rounded-xl flex items-center justify-center"
-              style={{ background:'rgba(201,168,76,0.1)', border:'1px solid rgba(201,168,76,0.25)' }}>
-              <Upload size={20} style={{ color:'#c9a84c' }} />
+              style={{ background:'var(--accent-bg)', border:'1px solid var(--accent-border)' }}>
+              <Upload size={20} style={{ color:'var(--gold2)' }} />
             </div>
             <div>
               <h1 className="font-cinzel font-bold text-lg" style={{
                 fontFamily:'Cinzel,serif',
-                background:'linear-gradient(135deg,#f5e4a8,#c9a84c)',
-                WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent',
+                color:'var(--gold2)',
               }}>Add Agasobanuye</h1>
-              <p className="text-[10px]" style={{ color:'#6a6a5a' }}>Share a movie, series, or anime with the community</p>
+              <p className="text-[11px]" style={{ color:'var(--muted)' }}>Share a movie, series, or anime with the community</p>
             </div>
           </div>
           <div className="divider-gold w-16" />
@@ -215,26 +211,26 @@ export default function Submit() {
         {/* Uploader Monetization Callout */}
         <motion.div initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.04 }}
           className="mb-4 p-4 rounded-xl"
-          style={{ background:'rgba(201,168,76,0.06)', border:'1px solid rgba(201,168,76,0.22)' }}>
+          style={{ background:'var(--accent-bg)', border:'1px solid var(--accent-border)' }}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-                style={{ background:'rgba(201,168,76,0.12)', border:'1px solid rgba(201,168,76,0.25)' }}>
-                <Wallet size={16} style={{ color:'#c9a84c' }} />
+                style={{ background:'var(--bg-card)', border:'1px solid var(--accent-border)' }}>
+                <Wallet size={16} style={{ color:'var(--gold2)' }} />
               </div>
               <div>
-                <p className="text-xs font-semibold" style={{ color:'#f5e4a8' }}>
+                <p className="text-xs font-semibold" style={{ color:'var(--text)' }}>
                   Earn on Every Approved Upload
                 </p>
-                <p className="text-[11px] mt-0.5 leading-relaxed" style={{ color:'#a39e8d' }}>
-                  Earn <strong style={{ color:'#c9a84c' }}>50% of viewer Gurira MB tips</strong> plus{' '}
-                  <strong className="tabular-nums" style={{ color:'#22c55e' }}>
+                <p className="text-[11px] mt-0.5 leading-relaxed" style={{ color:'var(--text2)' }}>
+                  Earn <strong style={{ color:'var(--gold2)' }}>50% of viewer Gurira MB tips</strong> plus{' '}
+                  <strong className="tabular-nums" style={{ color:'var(--green)' }}>
                     {UPLOADER_MONETIZATION_CONFIG.movieViewBonusPer1k} RWF per 1,000 views
                   </strong>.
                   {!user && (
                     <>
                       {' '}
-                      <Link href="/auth/login?redirect=/submit" className="underline" style={{ color:'#f5e4a8' }}>
+                      <Link href="/auth/login?redirect=/submit" className="underline font-medium" style={{ color:'var(--gold2)' }}>
                         Sign in
                       </Link>{' '}
                       to link this upload automatically to your Creator Wallet.
@@ -245,7 +241,7 @@ export default function Submit() {
             </div>
             <Link href="/earnings"
               className="inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap flex-shrink-0 px-3 py-2 rounded-lg"
-              style={{ background:'rgba(201,168,76,0.12)', border:'1px solid rgba(201,168,76,0.28)', color:'#f5e4a8' }}>
+              style={{ background:'var(--bg-card)', border:'1px solid var(--accent-border)', color:'var(--gold2)' }}>
               View Creator Wallet & Rules <ArrowRight size={13} />
             </Link>
           </div>
@@ -253,20 +249,16 @@ export default function Submit() {
 
         {/* Notice Banner */}
         <motion.div initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.06 }}
-          className="mb-5 p-4 rounded-xl relative overflow-hidden"
-          style={{ background:'rgba(234,179,8,0.06)', border:'1px solid rgba(234,179,8,0.2)' }}>
-          <motion.div className="absolute inset-0 pointer-events-none"
-            style={{ background:'linear-gradient(105deg,transparent 30%,rgba(234,179,8,0.06) 50%,transparent 70%)' }}
-            animate={{ x:['-100%','200%'] }}
-            transition={{ repeat:Infinity, duration:4, ease:'easeInOut', repeatDelay:3 }} />
-          <div className="flex gap-3 items-start relative z-10">
-            <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" style={{ color:'#fbbf24' }} />
+          className="mb-5 p-4 rounded-xl"
+          style={{ background:'var(--warn-bg)', border:'1px solid var(--warn-border)' }}>
+          <div className="flex gap-3 items-start">
+            <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" style={{ color:'var(--warn)' }} />
             <div>
-              <p className="text-[10px] font-semibold mb-1" style={{ color:'#fbbf24' }}>Dear Uploader — Please Read</p>
-              <p className="text-[10px] leading-relaxed" style={{ color:'#8a8060' }}>
-                Upload <span style={{ color:'#fbbf24' }}>valid working links only</span>.
-                Fake or broken links will be <span style={{ color:'#f87171' }}>permanently rejected</span>.
-                All submissions are <span style={{ color:'#fbbf24' }}>reviewed by admin</span> before appearing.
+              <p className="text-[11px] font-semibold mb-1" style={{ color:'var(--warn)' }}>Dear Uploader — Please Read</p>
+              <p className="text-[11px] leading-relaxed" style={{ color:'var(--text2)' }}>
+                Upload <span className="font-semibold" style={{ color:'var(--warn)' }}>valid working links only</span>.
+                Fake or broken links will be <span className="font-semibold" style={{ color:'var(--danger)' }}>permanently rejected</span>.
+                All submissions are <span className="font-semibold" style={{ color:'var(--warn)' }}>reviewed by admin</span> before appearing.
               </p>
             </div>
           </div>
@@ -274,28 +266,29 @@ export default function Submit() {
 
         <motion.div initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.1 }}
           className="space-y-5 p-5 rounded-2xl"
-          style={{ background:'rgba(14,14,22,0.8)', border:'1px solid rgba(201,168,76,0.12)', backdropFilter:'blur(20px)' }}>
+          style={{ background:'var(--bg-card)', border:'1px solid var(--border)', boxShadow:'var(--shadow-card)', backdropFilter:'blur(20px)' }}>
 
           {/* Uploader name */}
-          <div className="p-4 rounded-xl" style={{ background:'rgba(201,168,76,0.05)', border:'1px solid rgba(201,168,76,0.12)' }}>
-            <label className="block text-[10px] font-medium mb-1.5 tracking-[2px] uppercase" style={{ color:'#c9a84c' }}>
+          <div className="p-4 rounded-xl" style={{ background:'var(--accent-bg)', border:'1px solid var(--accent-border)' }}>
+            <label htmlFor="submit-uploader-name" className="block text-[11px] font-medium mb-1.5 tracking-[1.5px] uppercase" style={{ color:'var(--gold2)' }}>
               <User size={10} className="inline mr-1" />Your Name — so we can credit you
             </label>
-            <input className="input-dark w-full px-3 py-2 rounded-lg text-sm"
+            <input id="submit-uploader-name" className="input-dark w-full px-3 py-2 rounded-lg text-sm"
               value={form.uploaded_by} onChange={e => set('uploaded_by', e.target.value)}
               placeholder="e.g. Keshav, Rahul, Anonymous..." />
-            <p className="text-[9px] mt-1" style={{ color:'#3a3a2a' }}>
-              Shows as "Uploaded by {form.uploaded_by || 'you'}" on the movie page
+            <p className="text-[11px] mt-1" style={{ color:'var(--muted)' }}>
+              Shows as &ldquo;Uploaded by {form.uploaded_by || 'you'}&rdquo; on the movie page
             </p>
           </div>
 
           {/* Title with TMDB Search */}
           <div className="relative">
-            <label className="block text-[10px] font-medium mb-1.5 tracking-[2px] uppercase" style={{ color:'#6a6a5a' }}>
-              Search Movie / Series <span style={{ color:'#e05c3a' }}>*</span>
+            <label htmlFor="submit-movie-title" className="block text-[11px] font-medium mb-1.5 tracking-[1.5px] uppercase" style={{ color:'var(--text2)' }}>
+              Search Movie / Series <span style={{ color:'var(--danger)' }}>*</span>
             </label>
             <div className="relative">
               <input
+                id="submit-movie-title"
                 className={`input-dark w-full px-3 py-2.5 rounded-lg text-sm pr-10 ${errors.title ? 'border-red-500/40' : ''}`}
                 value={searchQuery || form.title}
                 onChange={e => {
@@ -311,13 +304,13 @@ export default function Submit() {
               />
               {searching && (
                 <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                  <div className="w-3.5 h-3.5 border-2 rounded-full animate-spin" style={{ borderColor:'#c9a84c', borderTopColor:'transparent' }} />
+                  <div className="w-3.5 h-3.5 border-2 rounded-full animate-spin" style={{ borderColor:'var(--gold)', borderTopColor:'transparent' }} />
                 </div>
               )}
             </div>
-            {errors.title && <p className="text-red-400/80 text-[10px] mt-1">{errors.title}</p>}
+            {errors.title && <p className="text-[11px] mt-1" style={{ color:'var(--danger)' }}>{errors.title}</p>}
             {searchError && !showResults && (
-              <p className="text-[10px] mt-1" style={{ color:'#e05c3a' }}>{searchError}</p>
+              <p className="text-[11px] mt-1" style={{ color:'var(--danger)' }}>{searchError}</p>
             )}
 
             {/* Search Results Dropdown */}
@@ -325,39 +318,39 @@ export default function Submit() {
               {showResults && searchResults.length > 0 && (
                 <motion.div initial={{ opacity:0, y:-8 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-8 }}
                   className="absolute top-full left-0 right-0 z-50 mt-1 rounded-xl overflow-hidden"
-                  style={{ background:'rgba(14,14,22,0.98)', border:'1px solid rgba(201,168,76,0.2)', backdropFilter:'blur(20px)', boxShadow:'0 20px 60px rgba(0,0,0,0.6)' }}>
+                  style={{ background:'var(--bg-dropdown)', border:'1px solid var(--border2)', backdropFilter:'blur(20px)', boxShadow:'var(--shadow-card)' }}>
                   {searchResults.map((item, i) => {
                     const title = item.Title;
                     const year = item.Year;
                     const poster = item.Poster !== 'N/A' ? item.Poster : null;
                     return (
                       <motion.div key={item.imdbID}
-                        whileHover={{ background:'rgba(201,168,76,0.08)' }}
+                        whileHover={{ background:'var(--accent-bg)' }}
                         onMouseDown={() => fillFromTMDB(item)}
                         className="flex items-center gap-3 px-3 py-2.5 cursor-pointer transition-colors"
-                        style={{ borderBottom: i < searchResults.length-1 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
+                        style={{ borderBottom: i < searchResults.length-1 ? '1px solid var(--border-subtle)' : 'none' }}>
                         {poster
                           ? <img src={poster} alt={title} className="w-8 h-12 object-cover rounded-md flex-shrink-0" />
-                          : <div className="w-8 h-12 rounded-md flex-shrink-0" style={{ background:'#1a1a28' }} />
+                          : <div className="w-8 h-12 rounded-md flex-shrink-0" style={{ background:'var(--bg3)' }} />
                         }
                         <div className="flex-1 min-w-0">
-                          <div className="text-xs font-medium truncate" style={{ color:'#e8e4d8' }}>{title}</div>
-                          <div className="text-[10px] mt-0.5" style={{ color:'#4a4a3a' }}>
+                          <div className="text-xs font-medium truncate" style={{ color:'var(--text)' }}>{title}</div>
+                          <div className="text-[11px] mt-0.5" style={{ color:'var(--muted)' }}>
                             {year && <span>{year}</span>}
-                            <span className="ml-2 px-1.5 py-0.5 rounded text-[8px]"
-                              style={{ background: item.Type === 'series' ? 'rgba(79,150,247,0.15)' : 'rgba(201,168,76,0.12)',
-                                color: item.Type === 'series' ? '#7ec8f7' : '#c9a84c' }}>
+                            <span className="ml-2 px-1.5 py-0.5 rounded text-[9px] font-medium"
+                              style={{ background: item.Type === 'series' ? 'var(--blue-bg)' : 'var(--accent-bg)',
+                                color: item.Type === 'series' ? 'var(--blue)' : 'var(--gold2)' }}>
                               {item.Type === 'series' ? 'Series' : 'Movie'}
                             </span>
                           </div>
                         </div>
                         {item.imdbRating && item.imdbRating !== 'N/A' && (
-                          <span className="text-[10px] flex-shrink-0" style={{ color:'#c9a84c' }}>★ {item.imdbRating}</span>
+                          <span className="text-[11px] flex-shrink-0 font-semibold" style={{ color:'var(--gold2)' }}>★ {item.imdbRating}</span>
                         )}
                       </motion.div>
                     );
                   })}
-                  <div className="px-3 py-1 text-[8px] text-right" style={{ color:'#3a3a2a', background:'rgba(0,0,0,0.3)' }}>
+                  <div className="px-3 py-1 text-[9px] text-right" style={{ color:'var(--muted)', background:'var(--bg-card-subtle)' }}>
                     Powered by OMDB
                   </div>
                 </motion.div>
@@ -369,15 +362,15 @@ export default function Submit() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <div>
-                <span className="text-[10px] font-medium tracking-[2px] uppercase" style={{ color:'#6a6a5a' }}>
+                <span className="text-[11px] font-medium tracking-[1.5px] uppercase" style={{ color:'var(--text2)' }}>
                   <Monitor size={10} className="inline mr-1" />Watch Online
                 </span>
-                <span className="text-[9px] ml-1" style={{ color:'#3a3a2a' }}>optional</span>
+                <span className="text-[10px] ml-1.5" style={{ color:'var(--muted)' }}>optional</span>
               </div>
-              <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
+              <motion.button type="button" whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
                 onClick={() => setWatchLinks(l=>[...l,{label:'',url:''}])}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[10px] font-medium"
-                style={{ background:'rgba(59,130,246,0.1)', border:'1px solid rgba(59,130,246,0.25)', color:'#60a5fa' }}>
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-medium cursor-pointer"
+                style={{ background:'var(--blue-bg)', border:'1px solid var(--blue-border)', color:'var(--blue)' }}>
                 <Plus size={10} /> Add Link
               </motion.button>
             </div>
@@ -386,12 +379,14 @@ export default function Submit() {
                 const canPreview = classifyPreviewLink(link.url).playable;
                 return (
                   <motion.div key={i} initial={{ opacity:0, y:-8 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, height:0 }}
-                    className="mb-2.5 p-3 rounded-xl" style={{ background:'rgba(59,130,246,0.04)', border:'1px solid rgba(59,130,246,0.12)' }}>
+                    className="mb-2.5 p-3 rounded-xl" style={{ background:'var(--blue-bg)', border:'1px solid var(--blue-border)' }}>
                     <div className="flex gap-2 items-center flex-wrap">
                       <input className="input-dark flex-1 min-w-[100px] px-2.5 py-1.5 rounded-lg text-xs"
+                        aria-label={`Watch link ${i + 1} label`}
                         value={link.label} onChange={e => setWatchLinks(l=>l.map((x,idx)=>idx===i?{...x,label:e.target.value}:x))}
                         placeholder="Label (e.g. Watch HD)" />
                       <input className="input-dark flex-[2] min-w-[130px] px-2.5 py-1.5 rounded-lg text-xs"
+                        aria-label={`Watch link ${i + 1} URL`}
                         value={link.url} onChange={e => setWatchLinks(l=>l.map((x,idx)=>idx===i?{...x,url:e.target.value}:x))}
                         placeholder="Stream URL (YouTube, Drive, Vimeo, .MP4)" />
                       {canPreview && (
@@ -399,15 +394,14 @@ export default function Submit() {
                           type="button"
                           onClick={() => setPreviewTestUrl(previewTestUrl === link.url ? '' : link.url)}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer"
-                          style={{ background:'rgba(74,222,128,0.14)', color:'#86efac' }}
+                          style={{ background:'var(--green-bg)', border:'1px solid var(--green-border)', color:'var(--green)' }}
                         >
                           <Play size={10} fill="currentColor" /> {previewTestUrl === link.url ? 'Hide' : 'Test Play'}
                         </button>
                       )}
-                      <button onClick={() => setWatchLinks(l=>l.filter((_,idx)=>idx!==i))}
-                        className="transition-colors" style={{ color:'#e05c3a44' }}
-                        onMouseEnter={e=>e.currentTarget.style.color='#e05c3a'}
-                        onMouseLeave={e=>e.currentTarget.style.color='#e05c3a44'}>
+                      <button type="button" aria-label={`Remove watch link ${i + 1}`}
+                        onClick={() => setWatchLinks(l=>l.filter((_,idx)=>idx!==i))}
+                        className="transition-opacity hover:opacity-100 opacity-70 cursor-pointer" style={{ color:'var(--danger)' }}>
                         <Trash2 size={13} />
                       </button>
                     </div>
@@ -416,7 +410,7 @@ export default function Submit() {
               })}
             </AnimatePresence>
             {watchLinks.length === 0 && (
-              <div className="text-center py-3 rounded-xl text-[10px]" style={{ color:'#3a3a2a', border:'1px dashed rgba(59,130,246,0.12)' }}>
+              <div className="text-center py-3 rounded-xl text-[11px]" style={{ color:'var(--muted)', border:'1px dashed var(--border)' }}>
                 No watch links yet
               </div>
             )}
@@ -439,18 +433,18 @@ export default function Submit() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <div>
-                <span className="text-[10px] font-medium tracking-[2px] uppercase" style={{ color:'#6a6a5a' }}>
+                <span className="text-[11px] font-medium tracking-[1.5px] uppercase" style={{ color:'var(--text2)' }}>
                   <Subtitles size={10} className="inline mr-1" />Subtitles (.SRT / .VTT)
                 </span>
-                <span className="text-[9px] ml-1" style={{ color:'#3a3a2a' }}>optional</span>
+                <span className="text-[10px] ml-1.5" style={{ color:'var(--muted)' }}>optional</span>
               </div>
               <motion.button
                 type="button"
                 whileHover={{ scale:1.03 }}
                 whileTap={{ scale:0.97 }}
                 onClick={() => setSubtitles(s => [...s, { language:'Kinyarwanda', label:'Kinyarwanda (VTT)', url:'' }])}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[10px] font-medium cursor-pointer"
-                style={{ background:'rgba(201,168,76,0.1)', border:'1px solid rgba(201,168,76,0.25)', color:'#e8c87a' }}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-medium cursor-pointer"
+                style={{ background:'var(--accent-bg)', border:'1px solid var(--accent-border)', color:'var(--gold2)' }}
               >
                 <Plus size={10} /> Add Subtitle
               </motion.button>
@@ -458,13 +452,13 @@ export default function Submit() {
             <AnimatePresence>
               {subtitles.map((sub, i) => (
                 <motion.div key={i} initial={{ opacity:0, y:-8 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, height:0 }}
-                  className="mb-2.5 p-3 rounded-xl" style={{ background:'rgba(201,168,76,0.04)', border:'1px solid rgba(201,168,76,0.14)' }}>
+                  className="mb-2.5 p-3 rounded-xl" style={{ background:'var(--accent-bg)', border:'1px solid var(--accent-border)' }}>
                   <div className="flex gap-2 items-center flex-wrap">
                     <select
+                      aria-label={`Subtitle ${i + 1} language`}
                       value={sub.language}
                       onChange={e => setSubtitles(s => s.map((x, idx) => idx === i ? { ...x, language: e.target.value, label: `${e.target.value} Subtitle` } : x))}
                       className="input-dark px-2.5 py-1.5 rounded-lg text-xs cursor-pointer"
-                      style={{ background:'#0f0f16' }}
                     >
                       <option value="Kinyarwanda">Kinyarwanda</option>
                       <option value="English">English</option>
@@ -472,6 +466,7 @@ export default function Submit() {
                       <option value="Swahili">Swahili</option>
                     </select>
                     <input
+                      aria-label={`Subtitle ${i + 1} URL`}
                       className="input-dark flex-[2] min-w-[160px] px-2.5 py-1.5 rounded-lg text-xs"
                       value={sub.url}
                       onChange={e => setSubtitles(s => s.map((x, idx) => idx === i ? { ...x, url: e.target.value } : x))}
@@ -479,11 +474,10 @@ export default function Submit() {
                     />
                     <button
                       type="button"
+                      aria-label={`Remove subtitle ${i + 1}`}
                       onClick={() => setSubtitles(s => s.filter((_, idx) => idx !== i))}
-                      className="transition-colors cursor-pointer"
-                      style={{ color:'#e05c3a44' }}
-                      onMouseEnter={e => e.currentTarget.style.color='#e05c3a'}
-                      onMouseLeave={e => e.currentTarget.style.color='#e05c3a44'}
+                      className="transition-opacity hover:opacity-100 opacity-70 cursor-pointer"
+                      style={{ color:'var(--danger)' }}
                     >
                       <Trash2 size={13} />
                     </button>
@@ -492,24 +486,24 @@ export default function Submit() {
               ))}
             </AnimatePresence>
             {subtitles.length === 0 && (
-              <div className="text-center py-3 rounded-xl text-[10px]" style={{ color:'#3a3a2a', border:'1px dashed rgba(201,168,76,0.14)' }}>
+              <div className="text-center py-3 rounded-xl text-[11px]" style={{ color:'var(--muted)', border:'1px dashed var(--border)' }}>
                 No subtitles attached — add .SRT or .VTT subtitle URLs above
               </div>
             )}
           </div>
 
           {/* MoMo Number */}
-          <div className="p-4 rounded-xl" style={{ background:'rgba(34,197,94,0.05)', border:'1px solid rgba(34,197,94,0.12)' }}>
-            <label className="block text-[10px] font-medium mb-1.5 tracking-[2px] uppercase" style={{ color:'#22c55e' }}>
+          <div className="p-4 rounded-xl" style={{ background:'var(--green-bg)', border:'1px solid var(--green-border)' }}>
+            <label htmlFor="submit-momo-number" className="block text-[11px] font-medium mb-1.5 tracking-[1.5px] uppercase" style={{ color:'var(--green)' }}>
               <Smartphone size={10} className="inline mr-1" />MoMo Number — for creator payouts
             </label>
-            <input className={`input-dark w-full px-3 py-2 rounded-lg text-sm ${errors.uploader_momo_number ? 'border-red-500/40' : ''}`}
+            <input id="submit-momo-number" className={`input-dark w-full px-3 py-2 rounded-lg text-sm ${errors.uploader_momo_number ? 'border-red-500/40' : ''}`}
               value={form.uploader_momo_number} onChange={e => set('uploader_momo_number', e.target.value)}
               placeholder="e.g. 0788123456" />
             {errors.uploader_momo_number ? (
-              <p className="text-red-400/80 text-[10px] mt-1">{errors.uploader_momo_number}</p>
+              <p className="text-[11px] mt-1" style={{ color:'var(--danger)' }}>{errors.uploader_momo_number}</p>
             ) : (
-              <p className="text-[9px] mt-1" style={{ color:'#8a8778' }}>
+              <p className="text-[11px] mt-1" style={{ color:'var(--muted)' }}>
                 Optional — MTN MoMo or Airtel Money number for tip & view payouts (min {UPLOADER_MONETIZATION_CONFIG.minPayoutRwf.toLocaleString()} RWF)
               </p>
             )}
@@ -519,14 +513,14 @@ export default function Submit() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <div>
-                <span className="text-[10px] font-medium tracking-[2px] uppercase" style={{ color:'#6a6a5a' }}>
+                <span className="text-[11px] font-medium tracking-[1.5px] uppercase" style={{ color:'var(--text2)' }}>
                   <Link2 size={10} className="inline mr-1" />Download Links
                 </span>
-                <span className="text-[9px] ml-1" style={{ color:'#3a3a2a' }}>optional</span>
+                <span className="text-[10px] ml-1.5" style={{ color:'var(--muted)' }}>optional</span>
               </div>
-              <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }} onClick={addLink}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[10px] font-medium"
-                style={{ background:'rgba(201,168,76,0.1)', border:'1px solid rgba(201,168,76,0.25)', color:'#c9a84c' }}>
+              <motion.button type="button" whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }} onClick={addLink}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-medium cursor-pointer"
+                style={{ background:'var(--accent-bg)', border:'1px solid var(--accent-border)', color:'var(--gold2)' }}>
                 <Plus size={10} /> Add Link
               </motion.button>
             </div>
@@ -535,40 +529,40 @@ export default function Submit() {
               {links.map((link, i) => (
                 <motion.div key={i} initial={{ opacity:0, y:-8 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, height:0 }}
                   className="mb-2.5 p-3 rounded-xl space-y-2"
-                  style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.06)' }}>
+                  style={{ background:'var(--bg-card-subtle)', border:'1px solid var(--border)' }}>
                   <div className="flex flex-wrap gap-1.5">
                     {PLATFORMS.map(p => (
-                      <button key={p.name} onClick={() => applyPlatform(i, p)}
-                        className="text-[9px] px-2 py-0.5 rounded-md transition-all"
+                      <button type="button" key={p.name} onClick={() => applyPlatform(i, p)}
+                        className="text-[10px] px-2 py-0.5 rounded-md transition-all cursor-pointer"
                         style={{
-                          background: link.label === p.name ? p.color+'22' : 'rgba(255,255,255,0.04)',
-                          border: `1px solid ${link.label === p.name ? p.color+'55' : 'rgba(255,255,255,0.07)'}`,
-                          color: link.label === p.name ? p.color : '#6a6a5a',
+                          background: link.label === p.name ? p.color+'22' : 'var(--bg-ghost)',
+                          border: `1px solid ${link.label === p.name ? p.color+'55' : 'var(--border)'}`,
+                          color: link.label === p.name ? p.color : 'var(--text2)',
                         }}>
                         {p.name}
                       </button>
                     ))}
                   </div>
                   <div>
-                    <label className="block text-[8px] tracking-widest uppercase mb-1" style={{ color:'#3a3a2a' }}>
+                    <label htmlFor={`dl-info-${i}`} className="block text-[9px] tracking-widest uppercase mb-1" style={{ color:'var(--muted)' }}>
                       Link Info — what is this? (1080p, Season 1, 4K, etc.)
                     </label>
-                    <input className="input-dark w-full px-2.5 py-1.5 rounded-lg text-xs"
+                    <input id={`dl-info-${i}`} className="input-dark w-full px-2.5 py-1.5 rounded-lg text-xs"
                       value={link.info || ''} onChange={e => setLink(i, 'info', e.target.value)}
                       placeholder="e.g. 1080p HD / Season 1 Ep 1-12 / 4K HDR / 480p" />
                   </div>
                   <div className="flex gap-2 items-center flex-wrap">
                     <input className="input-dark flex-1 min-w-[80px] px-2.5 py-1.5 rounded-lg text-xs"
+                      aria-label={`Download link ${i + 1} platform`}
                       value={link.label} onChange={e => setLink(i, 'label', e.target.value)}
                       placeholder="Platform" />
                     <input className="input-dark flex-[2] min-w-[120px] px-2.5 py-1.5 rounded-lg text-xs"
+                      aria-label={`Download link ${i + 1} URL`}
                       value={link.url} onChange={e => setLink(i, 'url', e.target.value)}
                       placeholder="URL" />
-                    <input type="color" value={link.color || '#c9a84c'} onChange={e => setLink(i, 'color', e.target.value)}
+                    <input type="color" aria-label={`Download link ${i + 1} color`} value={link.color || '#c9a84c'} onChange={e => setLink(i, 'color', e.target.value)}
                       className="w-7 h-7 rounded-lg cursor-pointer bg-transparent border-0" />
-                    <button onClick={() => removeLink(i)} style={{ color:'#e05c3a44' }}
-                      onMouseEnter={e => e.currentTarget.style.color='#e05c3a'}
-                      onMouseLeave={e => e.currentTarget.style.color='#e05c3a44'}>
+                    <button type="button" aria-label={`Remove download link ${i + 1}`} onClick={() => removeLink(i)} className="opacity-70 hover:opacity-100 cursor-pointer" style={{ color:'var(--danger)' }}>
                       <Trash2 size={13} />
                     </button>
                   </div>
@@ -577,25 +571,23 @@ export default function Submit() {
             </AnimatePresence>
 
             {links.length === 0 && (
-              <div className="text-center py-3 rounded-xl text-[10px]" style={{ color:'#3a3a2a', border:'1px dashed rgba(255,255,255,0.06)' }}>
+              <div className="text-center py-3 rounded-xl text-[11px]" style={{ color:'var(--muted)', border:'1px dashed var(--border)' }}>
                 No download links yet
               </div>
             )}
           </div>
 
-          {errors.submit && <p className="text-red-400/80 text-[10px]">{errors.submit}</p>}
+          {errors.submit && <p className="text-xs" role="alert" style={{ color:'var(--danger)' }}>{errors.submit}</p>}
 
-          <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.97 }}
+          <motion.button type="button" whileHover={{ scale:1.02 }} whileTap={{ scale:0.97 }}
             onClick={handleSubmit} disabled={loading}
-            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold"
+            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-60"
             style={{
-              background: 'linear-gradient(135deg,rgba(201,168,76,0.15),rgba(180,140,60,0.08))',
-              border: '1px solid rgba(201,168,76,0.3)',
-              color: '#c9a84c',
-              boxShadow: '0 0 16px rgba(201,168,76,0.06)',
+              background: 'var(--gold)',
+              color: 'var(--accent-ink)',
             }}>
             {loading
-              ? <div className="w-4 h-4 border-2 rounded-full animate-spin" style={{ borderColor:'#c9a84c', borderTopColor:'transparent' }} />
+              ? <div className="w-4 h-4 border-2 rounded-full animate-spin" style={{ borderColor:'var(--accent-ink)', borderTopColor:'transparent' }} />
               : <Upload size={15} />}
             {loading ? 'Adding...' : 'Add to Agasobanuye.rw'}
           </motion.button>

@@ -81,53 +81,60 @@ export default function DonateModal({ isOpen, onClose, options = {} }) {
           aria-labelledby="donate-modal-title"
         >
           <motion.div
-            initial={{ scale: 0.92, opacity: 0, y: 16 }}
+            initial={{ scale: 0.94, opacity: 0, y: 12 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.94, opacity: 0, y: 12 }}
-            transition={{ type: 'spring', damping: 26, stiffness: 320 }}
+            transition={{ duration: 0.18 }}
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl"
             style={{
-              background: 'linear-gradient(145deg, rgba(20,20,30,0.98) 0%, rgba(11,11,18,0.99) 100%)',
-              border: '1px solid rgba(201,168,76,0.3)',
-              boxShadow: '0 24px 64px rgba(0,0,0,0.75), inset 0 1px 0 rgba(201,168,76,0.18)',
+              background: 'var(--bg3)',
+              border: '1px solid var(--accent-border)',
+              boxShadow: 'var(--shadow-card)',
             }}
           >
             {/* Ambient Glow */}
             <div
-              className="absolute -top-20 -right-20 w-52 h-52 rounded-full pointer-events-none opacity-20 blur-3xl"
-              style={{ background: '#c9a84c' }}
+              className="absolute -top-20 -right-20 w-52 h-52 rounded-full pointer-events-none opacity-15 blur-3xl"
+              style={{ background: 'var(--gold)' }}
             />
 
             {/* Header */}
-            <div className="relative z-10 px-6 pt-5 pb-4 border-b border-white/10 flex items-start justify-between gap-3">
+            <div
+              className="relative z-10 px-6 pt-5 pb-4 flex items-start justify-between gap-3"
+              style={{ borderBottom: '1px solid var(--border)' }}
+            >
               <div className="flex items-start gap-3">
                 <div
                   className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5"
                   style={{
-                    background: 'linear-gradient(135deg, rgba(201,168,76,0.28), rgba(201,168,76,0.1))',
-                    border: '1px solid rgba(201,168,76,0.45)',
+                    background: 'var(--accent-bg)',
+                    border: '1px solid var(--accent-border)',
+                    color: 'var(--gold2)',
                   }}
                 >
-                  <Heart size={18} className="text-amber-400 fill-amber-400/20" />
+                  <Heart size={18} />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span
+                      className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1"
+                      style={{ color: 'var(--gold2)' }}
+                    >
                       <Sparkles size={10} /> {t.donateModal.gatewayBadge}
                     </span>
                     <span
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold"
                       style={{
-                        background: 'rgba(201,168,76,0.12)',
-                        border: '1px solid rgba(201,168,76,0.3)',
-                        color: '#f5e4a8',
+                        background: 'var(--accent-bg)',
+                        border: '1px solid var(--accent-border)',
+                        color: 'var(--gold2)',
                       }}
                     >
-                      <Shield size={9} className="text-amber-400" /> {merchantName}
+                      <Shield size={9} /> {merchantName}
                     </span>
                   </div>
-                  <h2 id="donate-modal-title" className="font-cinzel text-lg font-bold text-amber-200 mt-0.5">
+                  <h2 id="donate-modal-title" className="font-cinzel text-lg font-bold mt-0.5" style={{ color: 'var(--text)' }}>
                     {title}
                   </h2>
                 </div>
@@ -137,7 +144,7 @@ export default function DonateModal({ isOpen, onClose, options = {} }) {
                 type="button"
                 onClick={onClose}
                 aria-label={t.donateModal.closeAria}
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-stone-400 hover:text-white transition-colors cursor-pointer"
+                className="btn-ghost p-1.5 rounded-lg cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -146,21 +153,23 @@ export default function DonateModal({ isOpen, onClose, options = {} }) {
             {/* Step Indicator */}
             <div className="relative z-10 px-6 pt-3 pb-1 flex items-center gap-2 text-[11px]">
               <span
-                className={`px-2.5 py-1 rounded-full font-semibold ${
+                className="px-2.5 py-1 rounded-md font-semibold"
+                style={
                   step === 'amount'
-                    ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
-                    : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                }`}
+                    ? { background: 'var(--accent-bg)', color: 'var(--gold2)', border: '1px solid var(--accent-border)' }
+                    : { background: 'var(--green-bg)', color: 'var(--green)', border: '1px solid var(--green-border)' }
+                }
               >
                 {t.donateModal.step1}
               </span>
-              <div className="flex-1 h-px bg-white/10" />
+              <div className="flex-1 h-px" style={{ background: 'var(--border)' }} />
               <span
-                className={`px-2.5 py-1 rounded-full font-semibold ${
+                className="px-2.5 py-1 rounded-md font-semibold"
+                style={
                   step === 'gateway'
-                    ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
-                    : 'bg-white/5 text-stone-400 border border-white/10'
-                }`}
+                    ? { background: 'var(--accent-bg)', color: 'var(--gold2)', border: '1px solid var(--accent-border)' }
+                    : { background: 'var(--bg-ghost)', color: 'var(--muted)', border: '1px solid var(--border)' }
+                }
               >
                 {t.donateModal.step2}
               </span>
@@ -169,14 +178,17 @@ export default function DonateModal({ isOpen, onClose, options = {} }) {
             {/* Body */}
             <div className="relative z-10 p-6 pt-4">
               {subtitle && step === 'amount' && (
-                <p className="text-xs text-stone-400 mb-4">{subtitle}</p>
+                <p className="text-xs mb-4" style={{ color: 'var(--muted)' }}>{subtitle}</p>
               )}
 
               {/* STEP 1: Select Donation Amount */}
               {step === 'amount' && (
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-2">
+                    <label
+                      className="block text-[11px] font-semibold uppercase tracking-wider mb-2"
+                      style={{ color: 'var(--text2)' }}
+                    >
                       {t.donateModal.selectAmountLabel}
                     </label>
                     <div className="grid grid-cols-2 gap-2">
@@ -191,14 +203,25 @@ export default function DonateModal({ isOpen, onClose, options = {} }) {
                               setCustomAmount('');
                               setErrorMessage('');
                             }}
-                            className={`p-3 rounded-xl text-left transition-all border cursor-pointer ${
+                            className="p-3 rounded-xl text-left transition-all cursor-pointer"
+                            style={
                               isSelected
-                                ? 'bg-amber-400/20 border-amber-400/60 text-amber-200 shadow-md shadow-amber-950/30'
-                                : 'bg-white/5 border-white/10 text-stone-300 hover:bg-white/10 hover:border-amber-400/30'
-                            }`}
+                                ? {
+                                    background: 'var(--accent-bg)',
+                                    border: '1px solid var(--gold)',
+                                    color: 'var(--gold2)',
+                                  }
+                                : {
+                                    background: 'var(--bg-card-subtle)',
+                                    border: '1px solid var(--border)',
+                                    color: 'var(--text)',
+                                  }
+                            }
                           >
-                            <div className="text-sm font-bold">{formatRwf(tierAmount)}</div>
-                            <div className="text-[10px] text-stone-400 mt-0.5">{t.donateModal.tiers[tierAmount]}</div>
+                            <div className="text-sm font-bold tabular-nums">{formatRwf(tierAmount)}</div>
+                            <div className="text-[10px] mt-0.5" style={{ color: 'var(--muted)' }}>
+                              {t.donateModal.tiers[tierAmount]}
+                            </div>
                           </button>
                         );
                       })}
@@ -208,7 +231,8 @@ export default function DonateModal({ isOpen, onClose, options = {} }) {
                   <div>
                     <label
                       htmlFor="donate-custom-amount"
-                      className="block text-[10px] uppercase tracking-wider text-stone-400 mb-1.5"
+                      className="block text-[10px] uppercase tracking-wider mb-1.5"
+                      style={{ color: 'var(--muted)' }}
                     >
                       {t.donateModal.customAmountLabel}
                     </label>
@@ -224,23 +248,33 @@ export default function DonateModal({ isOpen, onClose, options = {} }) {
                           setCustomAmount(e.target.value);
                           setErrorMessage('');
                         }}
-                        className="w-full bg-black/45 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-amber-100 placeholder:text-stone-500 focus:outline-none focus:border-amber-400"
+                        className="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm"
                       />
                       {customAmount && (
-                        <span className="absolute right-3.5 top-3 text-xs font-semibold text-amber-400">
+                        <span
+                          className="absolute right-3.5 top-3 text-xs font-semibold tabular-nums"
+                          style={{ color: 'var(--gold2)' }}
+                        >
                           {formatRwf(parseInt(customAmount, 10) || 0)}
                         </span>
                       )}
                     </div>
                     {customAmount !== '' && effectiveAmount < 100 && (
-                      <p className="text-[11px] text-amber-400 mt-1.5">
+                      <p className="text-[11px] mt-1.5" style={{ color: 'var(--warn)' }}>
                         {t.donateModal.minAmountError}
                       </p>
                     )}
                   </div>
 
                   {errorMessage && (
-                    <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
+                    <div
+                      className="p-2.5 rounded-xl text-xs flex items-center gap-2"
+                      style={{
+                        background: 'var(--danger-bg)',
+                        border: '1px solid var(--danger-border)',
+                        color: 'var(--danger)',
+                      }}
+                    >
                       <AlertCircle size={14} className="flex-shrink-0" />
                       <span>{errorMessage}</span>
                     </div>
@@ -252,9 +286,9 @@ export default function DonateModal({ isOpen, onClose, options = {} }) {
                     disabled={effectiveAmount < 100}
                     className="w-full py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
                     style={{
-                      background: 'linear-gradient(135deg, rgba(201,168,76,0.95), rgba(184,134,11,0.95))',
-                      color: '#0f0f16',
-                      boxShadow: '0 8px 24px rgba(201,168,76,0.28)',
+                      background: 'linear-gradient(135deg, var(--gold2), var(--gold))',
+                      color: 'var(--accent-ink)',
+                      boxShadow: 'var(--shadow-card)',
                     }}
                   >
                     <span>{tr('donateModal.proceedWith', { amount: formatRwf(effectiveAmount) })}</span>
@@ -267,12 +301,17 @@ export default function DonateModal({ isOpen, onClose, options = {} }) {
               {step === 'gateway' && (
                 <div className="space-y-4">
                   {/* Selected Amount Summary Bar */}
-                  <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-400/10 border border-amber-400/25">
+                  <div
+                    className="flex items-center justify-between px-3.5 py-2.5 rounded-xl"
+                    style={{ background: 'var(--accent-bg)', border: '1px solid var(--accent-border)' }}
+                  >
                     <div>
-                      <span className="text-[10px] uppercase tracking-wider text-stone-400 block">
+                      <span className="text-[10px] uppercase tracking-wider block" style={{ color: 'var(--muted)' }}>
                         {t.donateModal.donationAmountLabel}
                       </span>
-                      <span className="text-base font-bold text-amber-200 tabular-nums">{formatRwf(effectiveAmount)}</span>
+                      <span className="text-base font-bold tabular-nums" style={{ color: 'var(--gold2)' }}>
+                        {formatRwf(effectiveAmount)}
+                      </span>
                     </div>
                     <button
                       type="button"
@@ -280,7 +319,7 @@ export default function DonateModal({ isOpen, onClose, options = {} }) {
                         setStep('amount');
                         setErrorMessage('');
                       }}
-                      className="flex items-center gap-1 text-xs font-semibold text-amber-300 hover:text-amber-200 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer"
+                      className="btn-ghost flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg cursor-pointer"
                     >
                       <ArrowLeft size={12} /> {t.donateModal.change}
                     </button>

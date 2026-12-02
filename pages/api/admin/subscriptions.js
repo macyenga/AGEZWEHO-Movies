@@ -1,5 +1,7 @@
 import { supabaseAdmin } from '../../../lib/server/supabase-admin';
 import { requireAdmin } from '../../../lib/server/admin-auth';
+import { computeNextSubscriptionExpiry } from '../../../lib/premium-content';
+import { resolveMinimumPaymentAmount } from '../../../lib/paypack-client';
 
 export default async function handler(req, res) {
   const admin = await requireAdmin(req, res);
@@ -45,22 +47,35 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'User email or user_id is required' });
     }
 
-    const parsedMonths = Math.max(1, parseInt(months, 10) || 1);
-    const expiresAt = new Date();
-    expiresAt.setMonth(expiresAt.getMonth() + parsedMonths);
+    const parsedMonths = Math.max(1, Math.min(24, parseInt(months, 10) || 1));
+    const { data: existingSubs } = await supabaseAdmin
+      .from('subscriptions')
+      .select('id, status, expires_at')
+      .eq('user_id', resolvedUserId)
+      .eq('status', 'active');
+
+    const expiresAtIso = computeNextSubscriptionExpiry({
+      existingSubscriptions: existingSubs || [],
+      months: parsedMonths,
+    });
+    const fallbackAmount = resolveMinimumPaymentAmount({
+      subscriptionPlan: 'pro',
+      months: parsedMonths,
+    });
 
     const { data, error } = await supabaseAdmin
       .from('subscriptions')
       .insert([{
         user_id: resolvedUserId,
+        plan_type: 'pro',
         months: parsedMonths,
         phone: phone || null,
-        amount: parseInt(amount, 10) || parsedMonths * 1000,
+        amount: parseInt(amount, 10) || fallbackAmount,
         tx_ref: `PRO_ADMIN_${Date.now()}`,
         status: 'active',
         approved_by: admin.id,
         approved_at: new Date().toISOString(),
-        expires_at: expiresAt.toISOString(),
+        expires_at: expiresAtIso,
       }])
       .select()
       .single();

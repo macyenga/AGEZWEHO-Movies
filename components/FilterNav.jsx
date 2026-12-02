@@ -13,10 +13,14 @@ export default function FilterNav({ items = [], active = '', onSelect = () => {}
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1, duration: 0.4 }}
-      className="sticky top-[110px] md:top-[64px] z-40"
-      style={{ background: 'rgba(10,10,16,0.92)', backdropFilter: 'blur(16px)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}
+      className="sticky top-[110px] md:top-[64px] z-40 rounded-2xl"
+      style={{
+        background: 'var(--bg-nav)',
+        backdropFilter: 'blur(16px)',
+        border: '1px solid var(--border-subtle)',
+      }}
     >
-      <div className={`relative ${WIDTHS[maxWidth] || 'max-w-6xl'} mx-auto px-4 sm:px-6`}>
+      <div className={`relative ${WIDTHS[maxWidth] || 'max-w-6xl'} mx-auto px-3 sm:px-5`}>
         <div className="flex items-center gap-2">
           <div ref={navRef} className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-2.5 flex-1"
             style={{ scrollBehavior: 'smooth', WebkitOverflowScrolling: 'touch' }}>
@@ -26,14 +30,13 @@ export default function FilterNav({ items = [], active = '', onSelect = () => {}
               return (
                 <motion.button key={item.id} onClick={() => onSelect(item.id)}
                   whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}
-                  className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-medium transition-all whitespace-nowrap"
+                  className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium transition-all whitespace-nowrap cursor-pointer"
                   style={{
-                    background: isActive ? `${accent}26` : 'rgba(255,255,255,0.03)',
-                    border: `1px solid ${isActive ? `${accent}80` : 'rgba(255,255,255,0.08)'}`,
-                    color: isActive ? accent : '#6a6a5a',
-                    boxShadow: isActive ? `0 0 12px ${accent}1a` : 'none',
+                    background: isActive ? `color-mix(in srgb, ${accent} 16%, transparent)` : 'var(--bg-ghost)',
+                    border: `1px solid ${isActive ? `color-mix(in srgb, ${accent} 48%, transparent)` : 'var(--border)'}`,
+                    color: isActive ? accent : 'var(--muted)',
                   }}>
-                  {Icon && <Icon size={10} />} {item.label}
+                  {Icon && <Icon size={11} />} {item.label}
                 </motion.button>
               );
             })}

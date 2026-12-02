@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import LegalPageShell from '../components/LegalPageShell';
 
-const GOLD_LIGHT = '#e8c87a';
+const GOLD_LIGHT = 'var(--gold2)';
 
 export default function AboutPage() {
   return (
@@ -18,7 +18,7 @@ export default function AboutPage() {
         </h2>
         <p>
           Agasobanuye.rw is a Rwandan cinema discovery, subtitle translation, and entertainment guide operated by{' '}
-          <strong style={{ color: '#f3efe3' }}>Iradukunda Didier</strong>. Our goal is to help viewers in Rwanda and
+          <strong style={{ color: 'var(--text)' }}>Iradukunda Didier</strong>. Our goal is to help viewers in Rwanda and
           across the diaspora discover international films, series, anime, and Kinyarwanda-translated releases
           (Agasobanuye) through structured overviews, cultural context, official trailer previews, and synchronized
           subtitles.

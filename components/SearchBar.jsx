@@ -2,7 +2,13 @@ import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 
-export default function SearchBar({ value, onChange, onClear, placeholder = 'Search by title, genre, language...' }) {
+export default function SearchBar({
+  value,
+  onChange,
+  onClear,
+  placeholder = 'Search by title, genre, language...',
+  ariaLabel = '',
+}) {
   const [focused, setFocused] = useState(false);
   const inputRef = useRef(null);
   return (
@@ -31,6 +37,7 @@ export default function SearchBar({ value, onChange, onClear, placeholder = 'Sea
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           placeholder={placeholder}
+          aria-label={ariaLabel || placeholder}
           className="flex-1 bg-transparent outline-none text-sm"
           style={{ color: 'var(--text)' }}
         />

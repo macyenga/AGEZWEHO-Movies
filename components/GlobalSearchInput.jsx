@@ -22,12 +22,14 @@ export default function GlobalSearchInput({
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
 
   // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
         setOpen(false);
+        setActiveIndex(-1);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -37,6 +39,7 @@ export default function GlobalSearchInput({
   // Close dropdown on route change
   useEffect(() => {
     setOpen(false);
+    setActiveIndex(-1);
   }, [router.asPath]);
 
   // Debounced live title search against /api/search
@@ -45,6 +48,7 @@ export default function GlobalSearchInput({
     if (!trimmed) {
       setResults([]);
       setLoading(false);
+      setActiveIndex(-1);
       return;
     }
 
@@ -58,6 +62,7 @@ export default function GlobalSearchInput({
           const movies = Array.isArray(data?.movies) ? data.movies : [];
           const ranked = searchTitles(movies, trimmed, 6);
           setResults(ranked.length > 0 ? ranked : movies.slice(0, 6));
+          setActiveIndex(-1);
           setOpen(true);
         }
       } catch {
@@ -73,14 +78,26 @@ export default function GlobalSearchInput({
     };
   }, [query]);
 
+  const navigateToResult = (movie) => {
+    setOpen(false);
+    setActiveIndex(-1);
+    if (typeof onNavigate === 'function') onNavigate();
+    router.push(`/movies/${movie.id}`);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (open && activeIndex >= 0 && results[activeIndex]) {
+      navigateToResult(results[activeIndex]);
+      return;
+    }
     const trimmed = query.trim();
     if (!trimmed) {
       inputRef.current?.focus();
       return;
     }
     setOpen(false);
+    setActiveIndex(-1);
     if (typeof onNavigate === 'function') onNavigate();
     router.push(`/finder?q=${encodeURIComponent(trimmed)}`);
   };
@@ -89,17 +106,33 @@ export default function GlobalSearchInput({
     setQuery('');
     setResults([]);
     setOpen(false);
+    setActiveIndex(-1);
     inputRef.current?.focus();
   };
 
   const handleKeyDown = (e) => {
     if (e.key === 'Escape') {
       setOpen(false);
+      setActiveIndex(-1);
       inputRef.current?.blur();
+      return;
+    }
+
+    if (!results.length) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setOpen(true);
+      setActiveIndex((prev) => (prev < results.length - 1 ? prev + 1 : 0));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setOpen(true);
+      setActiveIndex((prev) => (prev > 0 ? prev - 1 : results.length - 1));
     }
   };
 
   const showDropdown = open && query.trim().length > 0;
+  const listboxId = `${inputId}-results`;
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
@@ -123,6 +156,15 @@ export default function GlobalSearchInput({
             ref={inputRef}
             id={inputId}
             type="search"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={showDropdown}
+            aria-controls={showDropdown ? listboxId : undefined}
+            aria-activedescendant={
+              showDropdown && activeIndex >= 0 && results[activeIndex]
+                ? `${inputId}-option-${results[activeIndex].id}`
+                : undefined
+            }
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -147,7 +189,7 @@ export default function GlobalSearchInput({
               type="button"
               onClick={handleClear}
               aria-label={t.search.clearAria}
-              className="flex-shrink-0 p-0.5 rounded cursor-pointer"
+              className="flex-shrink-0 p-0.5 rounded cursor-pointer transition-colors hover:opacity-80"
               style={{ color: 'var(--muted)' }}
             >
               <X size={13} />
@@ -159,7 +201,7 @@ export default function GlobalSearchInput({
       {/* Instant Live Results Dropdown */}
       {showDropdown && (
         <div
-          id={`${inputId}-results`}
+          id={listboxId}
           role="listbox"
           aria-label="Search results"
           className="absolute left-0 right-0 top-full mt-2 rounded-xl overflow-hidden z-[80]"
@@ -171,11 +213,14 @@ export default function GlobalSearchInput({
             minWidth: '280px',
           }}
         >
-          <div className="px-3 py-2 flex items-center justify-between text-[10px]" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+          <div
+            className="px-3 py-2 flex items-center justify-between text-[10px]"
+            style={{ borderBottom: '1px solid var(--border-subtle)' }}
+          >
             <span className="uppercase tracking-wider font-semibold" style={{ color: 'var(--gold2)' }}>
               {t.search.dropdownTitle}
             </span>
-            <span className="text-stone-500">
+            <span className="tabular-nums" style={{ color: 'var(--muted)' }}>
               {loading
                 ? t.search.searching
                 : results.length === 1
@@ -185,67 +230,89 @@ export default function GlobalSearchInput({
           </div>
 
           {results.length > 0 ? (
-            <div className="max-h-72 overflow-y-auto divide-y divide-white/5">
-              {results.map((movie) => (
-                <Link
-                  key={movie.id}
-                  href={`/movies/${movie.id}`}
-                  onClick={() => {
-                    setOpen(false);
-                    if (typeof onNavigate === 'function') onNavigate();
-                  }}
-                >
-                  <div
-                    role="option"
-                    aria-selected="false"
-                    className="flex items-center gap-3 px-3 py-2.5 hover:bg-white/5 transition-colors cursor-pointer"
+            <div className="max-h-72 overflow-y-auto">
+              {results.map((movie, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <Link
+                    key={movie.id}
+                    href={`/movies/${movie.id}`}
+                    onClick={() => {
+                      setOpen(false);
+                      setActiveIndex(-1);
+                      if (typeof onNavigate === 'function') onNavigate();
+                    }}
                   >
-                    <div className="w-9 h-12 rounded-md overflow-hidden flex-shrink-0 bg-stone-900 border border-white/10 flex items-center justify-center">
-                      {movie.poster_url ? (
-                        <img
-                          src={movie.poster_url}
-                          alt={movie.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : movie.type === 'Series' ? (
-                        <Tv size={14} className="text-sky-400/60" />
-                      ) : (
-                        <Film size={14} className="text-amber-400/60" />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-stone-100 truncate">
-                        {movie.title}
-                      </p>
-                      <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-stone-400 flex-wrap">
-                        <span
-                          className="px-1.5 py-0.2 rounded font-semibold uppercase text-[9px]"
-                          style={{
-                            background:
-                              movie.type === 'Series'
-                                ? 'rgba(56,189,248,0.14)'
-                                : 'rgba(201,168,76,0.14)',
-                            color: movie.type === 'Series' ? '#7dd3fc' : '#e8c87a',
-                          }}
-                        >
-                          {movie.type || 'Movie'}
-                        </span>
-                        {movie.year && <span>{movie.year}</span>}
-                        {movie.genre && <span className="truncate">· {movie.genre}</span>}
-                        {movie.rating && (
-                          <span className="inline-flex items-center gap-0.5 text-amber-400">
-                            <Star size={9} fill="currentColor" /> {movie.rating}
-                          </span>
+                    <div
+                      id={`${inputId}-option-${movie.id}`}
+                      role="option"
+                      aria-selected={isActive}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      className="flex items-center gap-3 px-3 py-2.5 transition-colors cursor-pointer"
+                      style={{
+                        background: isActive ? 'var(--bg-ghost-hover)' : 'transparent',
+                        borderBottom:
+                          idx < results.length - 1 ? '1px solid var(--border-subtle)' : 'none',
+                      }}
+                    >
+                      <div
+                        className="w-9 h-12 rounded-md overflow-hidden flex-shrink-0 flex items-center justify-center"
+                        style={{
+                          background: 'var(--bg3)',
+                          border: '1px solid var(--border)',
+                        }}
+                      >
+                        {movie.poster_url ? (
+                          <img
+                            src={movie.poster_url}
+                            alt={movie.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : movie.type === 'Series' ? (
+                          <Tv size={14} style={{ color: 'var(--blue)' }} />
+                        ) : (
+                          <Film size={14} style={{ color: 'var(--gold)' }} />
                         )}
                       </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold truncate" style={{ color: 'var(--text)' }}>
+                          {movie.title}
+                        </p>
+                        <div
+                          className="flex items-center gap-1.5 mt-0.5 text-[10px] flex-wrap"
+                          style={{ color: 'var(--muted)' }}
+                        >
+                          <span
+                            className="px-1.5 py-0.5 rounded font-semibold uppercase text-[9px]"
+                            style={{
+                              background:
+                                movie.type === 'Series' ? 'var(--blue-bg)' : 'var(--accent-bg)',
+                              color: movie.type === 'Series' ? 'var(--blue)' : 'var(--gold2)',
+                            }}
+                          >
+                            {movie.type || 'Movie'}
+                          </span>
+                          {movie.year && <span className="tabular-nums">{movie.year}</span>}
+                          {movie.genre && <span className="truncate">· {movie.genre}</span>}
+                          {movie.rating && (
+                            <span
+                              className="inline-flex items-center gap-0.5 font-semibold tabular-nums"
+                              style={{ color: 'var(--gold2)' }}
+                            >
+                              <Star size={9} fill="currentColor" /> {movie.rating}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           ) : !loading ? (
             <div className="px-4 py-5 text-center space-y-2">
-              <p className="text-xs text-stone-400">
+              <p className="text-xs" style={{ color: 'var(--muted)' }}>
                 {tr('search.noMatch', { query: query.trim() })}
               </p>
               <Link
@@ -254,7 +321,8 @@ export default function GlobalSearchInput({
                   setOpen(false);
                   if (typeof onNavigate === 'function') onNavigate();
                 }}
-                className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-400 hover:text-amber-300"
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold hover:underline"
+                style={{ color: 'var(--gold2)' }}
               >
                 <Inbox size={12} /> {t.search.requestTitle}
               </Link>
@@ -265,9 +333,15 @@ export default function GlobalSearchInput({
             href={`/finder?q=${encodeURIComponent(query.trim())}`}
             onClick={() => {
               setOpen(false);
+              setActiveIndex(-1);
               if (typeof onNavigate === 'function') onNavigate();
             }}
-            className="flex items-center justify-between px-3 py-2.5 text-[11px] font-semibold bg-amber-500/10 hover:bg-amber-500/15 text-amber-300 border-t border-white/10 transition-colors"
+            className="flex items-center justify-between px-3 py-2.5 text-[11px] font-semibold transition-colors hover:opacity-90"
+            style={{
+              background: 'var(--accent-bg)',
+              color: 'var(--gold2)',
+              borderTop: '1px solid var(--border)',
+            }}
           >
             <span className="truncate">{tr('search.searchAllResults', { query: query.trim() })}</span>
             <ArrowRight size={13} className="flex-shrink-0" />

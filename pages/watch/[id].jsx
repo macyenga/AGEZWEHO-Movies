@@ -21,17 +21,18 @@ import CinematicBackground from '../../components/CinematicBackground';
 import SmartMediaPlayer from '../../components/SmartMediaPlayer';
 import OfficialSubtitleStudio from '../../components/OfficialSubtitleStudio';
 import AdBanner from '../../components/ads/AdBanner';
+import WatchProgressBar from '../../components/WatchProgressBar';
 import { getMovieById, getMovies } from '../../lib/supabase';
 import { collectPlayableSources, normalizeSubtitles } from '../../lib/media-preview';
+import { buildMovieSeoMetadata, resolveSiteBaseUrl } from '../../lib/movie-seo';
 import { useCollection } from '../../hooks/useCollection';
 import { useDonate } from '../../contexts/DonateContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-const SITE_URL = 'https://agasobanuye.rw';
 const GOLD = 'var(--gold)';
 const GOLD_LIGHT = 'var(--gold2)';
 
-export default function WatchMoviePage({ movie, upNext = [] }) {
+export default function WatchMoviePage({ movie, upNext = [], siteUrl }) {
   const { toggleWatchlist, isInWatchlist } = useCollection();
   const { openDonate } = useDonate();
   const { t } = useLanguage();
@@ -48,9 +49,21 @@ export default function WatchMoviePage({ movie, upNext = [] }) {
   );
 
   if (!movie) {
+    const notFoundSeo = buildMovieSeoMetadata(null, { mode: 'watch' });
     return (
       <div className="min-h-screen flex items-center justify-center bg-deep">
-        <SEOHead title="Watch — Title Not Found" noIndex />
+        <SEOHead
+          title={notFoundSeo.title}
+          description={notFoundSeo.description}
+          keywords={notFoundSeo.keywords}
+          ogTitle={notFoundSeo.ogTitle}
+          ogDescription={notFoundSeo.ogDescription}
+          ogImage={notFoundSeo.ogImage}
+          ogImageAlt={notFoundSeo.ogImageAlt}
+          ogType={notFoundSeo.ogType}
+          canonical={notFoundSeo.canonical}
+          noIndex={notFoundSeo.noIndex}
+        />
         <CinematicBackground />
         <div className="relative z-10 text-center px-6">
           <h1 className="font-cinzel text-2xl mb-4" style={{ fontFamily: 'Cinzel, serif', color: GOLD_LIGHT }}>
@@ -69,7 +82,8 @@ export default function WatchMoviePage({ movie, upNext = [] }) {
 
   const inWatchlist = isInWatchlist(movie.id);
   const links = Array.isArray(movie.links) ? movie.links : [];
-  const watchUrl = `${SITE_URL}/watch/${movie.id}`;
+  const seo = buildMovieSeoMetadata(movie, { mode: 'watch', baseUrl: siteUrl });
+  const watchUrl = seo.canonical;
   const detailUrl = `/movies/${movie.id}`;
 
   const handleCopyShare = () => {
@@ -78,39 +92,23 @@ export default function WatchMoviePage({ movie, upNext = [] }) {
     setTimeout(() => setCopiedShare(false), 1800);
   };
 
-  const jsonLd = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'VideoObject',
-      name: `Watch ${movie.title} — Agasobanuye.rw`,
-      description: movie.overview || `Watch ${movie.title} online on Agasobanuye.rw.`,
-      thumbnailUrl: movie.poster_url ? [movie.poster_url] : [`${SITE_URL}/og-image.svg`],
-      uploadDate: movie.created_at || undefined,
-      contentUrl: watchUrl,
-      inLanguage: movie.language || 'rw',
-      publisher: { '@type': 'Organization', name: 'Agasobanuye.rw', url: SITE_URL },
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Agasobanuye.rw', item: SITE_URL },
-        { '@type': 'ListItem', position: 2, name: movie.title, item: `${SITE_URL}/movies/${movie.id}` },
-        { '@type': 'ListItem', position: 3, name: `Watch ${movie.title}`, item: watchUrl },
-      ],
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-deep relative overflow-x-hidden">
       <SEOHead
-        title={`Watch ${movie.title} ${movie.year || ''}`.trim()}
-        description={movie.overview || `Stream ${movie.title} online with subtitles on Agasobanuye.rw.`}
-        ogImage={movie.poster_url || undefined}
-        ogType="video.movie"
-        canonical={watchUrl}
-        jsonLd={jsonLd}
+        title={seo.title}
+        description={seo.description}
+        keywords={seo.keywords}
+        ogTitle={seo.ogTitle}
+        ogDescription={seo.ogDescription}
+        ogImage={seo.ogImage}
+        ogImageAlt={seo.ogImageAlt}
+        ogType={seo.ogType}
+        canonical={seo.canonical}
+        videoReleaseDate={seo.videoReleaseDate}
+        videoTags={seo.videoTags}
+        jsonLd={seo.jsonLd}
       />
+      <WatchProgressBar label={`Watch ${movie.title} page progress`} />
       <CinematicBackground />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24 space-y-6">
@@ -378,7 +376,7 @@ export async function getServerSideProps({ params }) {
     const upNext = (Array.isArray(allMovies) ? allMovies : [])
       .filter((m) => m.id !== movie.id)
       .slice(0, 6);
-    return { props: { movie, upNext } };
+    return { props: { movie, upNext, siteUrl: resolveSiteBaseUrl() } };
   } catch {
     return { notFound: true };
   }

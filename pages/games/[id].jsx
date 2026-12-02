@@ -7,6 +7,7 @@ import { supabaseAdmin } from '../../lib/server/supabase-admin';
 import CinematicBackground from '../../components/CinematicBackground';
 import SmartMediaPlayer from '../../components/SmartMediaPlayer';
 import UnifiedPaymentFlow from '../../components/UnifiedPaymentFlow';
+import ScrollProgressBar from '../../components/ScrollProgressBar';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { resolvePremiumVideoSources, sanitizeGameForGate } from '../../lib/premium-content';
@@ -235,6 +236,7 @@ export default function GameDetail({ game }) {
         canonical={`https://agasobanuye.rw/games/${game.id}`}
         noIndex
       />
+      <ScrollProgressBar label={`${game.title} page progress`} />
       <CinematicBackground />
 
       {!isLight && game.cover_url && (

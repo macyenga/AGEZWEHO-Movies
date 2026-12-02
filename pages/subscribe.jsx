@@ -1,26 +1,26 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import SEOHead from '../components/SEOHead';
 import CinematicBackground from '../components/CinematicBackground';
-import { useRouter } from 'next/router';
 import { useAuth } from '../contexts/AuthContext';
 import { ArrowLeft, Crown, CheckCircle2, Smartphone } from 'lucide-react';
 import SupportUs from '../components/SupportUs';
 import UnifiedPaymentFlow from '../components/UnifiedPaymentFlow';
+import { getUserContactSummary } from '../lib/auth-helpers';
+import { PRO_SUBSCRIPTION_PLANS, formatRwf } from '../lib/paypack-client';
 
 const PRO_BENEFITS = [
   'No ads on the entire site',
-  'Faster content loading',
-  'Support Agasobanuye.rw development',
-  'Priority for movie requests',
+  'Full access to Private Premium Videos & Downloads',
+  'Faster content loading & priority movie requests',
+  'Support Agasobanuye.rw creators & subtitles',
   'Exclusive Pro badge on your profile',
 ];
 
 export default function Subscribe() {
-  const { user, isPro, loading: authLoading } = useAuth();
-  const router = useRouter();
-
-  if (authLoading) return null;
+  const { user, isPro, loading: authLoading, refreshAuthStatus } = useAuth();
+  const [selectedPlan, setSelectedPlan] = useState(PRO_SUBSCRIPTION_PLANS[0]);
 
   return (
     <div className="min-h-screen bg-deep">
@@ -34,44 +34,33 @@ export default function Subscribe() {
 
       <div className="relative z-10 max-w-xl mx-auto px-4 sm:px-6 pt-28 md:pt-24 pb-24">
         <motion.div initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} className="mb-6">
-          <Link href="/">
-            <motion.div
-              whileHover={{ x: -3 }}
-              className="inline-flex items-center gap-1.5 text-xs transition-colors"
-              style={{ color: '#6a6a5a' }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#c9a84c')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = '#6a6a5a')}
-            >
-              <ArrowLeft size={13} /> Back
-            </motion.div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium transition-colors hover:underline"
+            style={{ color: 'var(--text2)' }}
+          >
+            <ArrowLeft size={13} /> Back
           </Link>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-8">
           <motion.div
-            animate={{ scale: [1, 1.08, 1] }}
+            animate={{ scale: [1, 1.06, 1] }}
             transition={{ repeat: Infinity, duration: 2.5, ease: 'easeInOut' }}
             className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
-            style={{ background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.3)' }}
+            style={{ background: 'var(--accent-bg)', border: '1px solid var(--accent-border)' }}
           >
-            <Crown size={28} style={{ color: '#e8c87a' }} />
+            <Crown size={28} style={{ color: 'var(--gold2)' }} />
           </motion.div>
           <h1
             className="font-cinzel font-bold text-2xl sm:text-3xl mb-3"
-            style={{
-              fontFamily: 'Cinzel,serif',
-              background: 'linear-gradient(135deg,#f5e4a8,#c9a84c)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
+            style={{ fontFamily: 'Cinzel,serif', color: 'var(--gold2)' }}
           >
             Pro Membership
           </h1>
           <div className="divider-gold w-20 mx-auto mb-4" />
-          <p className="text-sm leading-relaxed" style={{ color: '#8a8778' }}>
-            Go Pro and remove all ads from Agasobanuye.rw.
-            <br />
-            Support the platform and enjoy an ad-free experience.
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--text2)' }}>
+            Go Pro to remove all ads and unlock private VIP releases on Agasobanuye.rw.
           </p>
         </motion.div>
 
@@ -79,16 +68,30 @@ export default function Subscribe() {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="p-6 rounded-2xl text-center"
-            style={{ background: 'rgba(34,197,94,0.06)', border: '1px solid rgba(34,197,94,0.25)' }}
+            className="p-6 rounded-2xl text-center space-y-4"
+            style={{
+              background: 'var(--green-bg)',
+              border: '1px solid var(--green-border)',
+              boxShadow: 'var(--shadow-card)',
+            }}
           >
-            <CheckCircle2 size={40} style={{ color: '#22c55e' }} className="mx-auto mb-3" />
-            <h2 className="font-cinzel font-semibold text-lg mb-2" style={{ fontFamily: 'Cinzel,serif', color: '#22c55e' }}>
-              You are Pro!
-            </h2>
-            <p className="text-xs" style={{ color: '#8a8778' }}>
-              You have an active Pro membership. Enjoy an ad-free experience.
-            </p>
+            <CheckCircle2 size={40} style={{ color: 'var(--green)' }} className="mx-auto" />
+            <div>
+              <h2 className="font-cinzel font-semibold text-lg mb-1.5" style={{ fontFamily: 'Cinzel,serif', color: 'var(--green)' }}>
+                You are Pro!
+              </h2>
+              <p className="text-xs" style={{ color: 'var(--text2)' }}>
+                You have an active Pro membership. Enjoy ad-free streaming and Private VIP Vault access.
+              </p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-3 pt-1">
+              <Link href="/games" className="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">
+                Open Private Vault
+              </Link>
+              <Link href="/" className="btn-ghost px-4 py-2 rounded-xl text-xs font-semibold">
+                Browse Catalog
+              </Link>
+            </div>
           </motion.div>
         ) : (
           <>
@@ -96,18 +99,22 @@ export default function Subscribe() {
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
+              transition={{ delay: 0.08 }}
               className="p-6 rounded-2xl mb-6"
-              style={{ background: 'rgba(201,168,76,0.04)', border: '1px solid rgba(201,168,76,0.15)' }}
+              style={{
+                background: 'var(--bg-card)',
+                border: '1px solid var(--accent-border)',
+                boxShadow: 'var(--shadow-card)',
+              }}
             >
-              <h2 className="font-cinzel font-semibold text-base mb-4" style={{ fontFamily: 'Cinzel,serif', color: '#e8c87a' }}>
+              <h2 className="font-cinzel font-semibold text-base mb-4" style={{ fontFamily: 'Cinzel,serif', color: 'var(--gold2)' }}>
                 Why go Pro?
               </h2>
               <div className="space-y-3">
                 {PRO_BENEFITS.map((benefit, i) => (
                   <div key={i} className="flex items-start gap-3">
-                    <CheckCircle2 size={14} style={{ color: '#22c55e', marginTop: 2 }} />
-                    <span className="text-xs" style={{ color: '#b8b4a8' }}>
+                    <CheckCircle2 size={14} className="shrink-0 mt-0.5" style={{ color: 'var(--green)' }} />
+                    <span className="text-xs" style={{ color: 'var(--text2)' }}>
                       {benefit}
                     </span>
                   </div>
@@ -115,74 +122,148 @@ export default function Subscribe() {
               </div>
             </motion.div>
 
+            {/* Plan Duration Selector */}
+            <section aria-label="Choose Pro Plan Duration" className="mb-6">
+              <h2 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--muted)' }}>
+                Choose Your Plan
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {PRO_SUBSCRIPTION_PLANS.map((plan) => {
+                  const active = selectedPlan.id === plan.id;
+                  return (
+                    <button
+                      key={plan.id}
+                      type="button"
+                      data-testid={`pro-plan-${plan.id}`}
+                      onClick={() => setSelectedPlan(plan)}
+                      aria-pressed={active}
+                      className="p-3.5 rounded-xl text-left transition-all cursor-pointer relative flex flex-col justify-between gap-1.5"
+                      style={{
+                        background: active ? 'var(--accent-bg)' : 'var(--bg-card)',
+                        border: `1.5px solid ${active ? 'var(--gold)' : 'var(--border)'}`,
+                        boxShadow: 'var(--shadow-card)',
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-xs font-bold" style={{ color: active ? 'var(--gold2)' : 'var(--text)' }}>
+                          {plan.label}
+                        </span>
+                        {plan.badge && (
+                          <span
+                            className="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase whitespace-nowrap"
+                            style={{ background: 'var(--green-bg)', color: 'var(--green)', border: '1px solid var(--green-border)' }}
+                          >
+                            {plan.badge}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-sm sm:text-base font-extrabold tabular-nums" style={{ color: active ? 'var(--gold2)' : 'var(--text)' }}>
+                        {formatRwf(plan.amount)}
+                      </div>
+                      <div className="text-[10px]" style={{ color: plan.savingsLabel ? 'var(--green)' : 'var(--muted)' }}>
+                        {plan.savingsLabel || 'Standard monthly rate'}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
             {/* Pro Account Subscription via MoMo Pay 156833 or Paypack */}
-            {user ? (
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="p-6 rounded-2xl mb-6"
-                style={{ background: 'rgba(255,204,0,0.04)', border: '1px solid rgba(255,204,0,0.2)' }}
+            {authLoading ? (
+              <div
+                className="p-6 rounded-2xl mb-6 text-center text-xs"
+                style={{
+                  background: 'var(--bg-card)',
+                  border: '1px solid var(--border)',
+                  color: 'var(--muted)',
+                }}
               >
-                <div className="flex items-center gap-3 mb-4">
-                  <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center"
-                    style={{ background: 'rgba(255,204,0,0.15)', border: '1px solid rgba(255,204,0,0.3)' }}
+                Checking account status…
+              </div>
+            ) : user ? (
+              <>
+                <motion.div
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="p-6 rounded-2xl mb-6"
+                  style={{
+                    background: 'var(--bg-card)',
+                    border: '1px solid var(--border2)',
+                    boxShadow: 'var(--shadow-card)',
+                  }}
+                >
+                  <div className="flex items-center gap-3 mb-4">
+                    <div
+                      className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+                      style={{ background: 'var(--accent-bg)', border: '1px solid var(--accent-border)' }}
+                    >
+                      <Smartphone size={24} style={{ color: 'var(--gold2)' }} />
+                    </div>
+                    <div>
+                      <h2 className="font-cinzel font-semibold text-lg leading-tight" style={{ fontFamily: 'Cinzel,serif', color: 'var(--gold2)' }}>
+                        Activate {selectedPlan.label} Pro
+                      </h2>
+                      <p className="text-xs tabular-nums" style={{ color: 'var(--muted)' }}>
+                        {formatRwf(selectedPlan.amount)} — MoMo Pay ID 156833 (Iradukunda Didier)
+                      </p>
+                    </div>
+                  </div>
+
+                  <UnifiedPaymentFlow
+                    amount={selectedPlan.amount}
+                    minAmount={selectedPlan.amount}
+                    purpose={selectedPlan.purpose}
+                    subscriptionPlan="pro"
+                    months={selectedPlan.months}
+                    defaultEmail={getUserContactSummary(user).email || ''}
+                    showEmail
+                    onConfirmed={async () => {
+                      await refreshAuthStatus?.();
+                    }}
+                  />
+                </motion.div>
+
+                <div className="text-center text-xs" style={{ color: 'var(--muted)' }}>
+                  Want to send a general tip without changing your plan?{' '}
+                  <Link href="/support" className="font-semibold hover:underline" style={{ color: 'var(--gold2)' }}>
+                    Visit Support Us
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <div
+                  className="p-5 rounded-2xl mb-6 text-center"
+                  style={{
+                    background: 'var(--bg-card)',
+                    border: '1px solid var(--blue-border)',
+                    boxShadow: 'var(--shadow-card)',
+                  }}
+                >
+                  <p className="text-xs mb-3" style={{ color: 'var(--text2)' }}>
+                    Sign in to link your {selectedPlan.label} Pro membership ({formatRwf(selectedPlan.amount)}) to your account, or support us below.
+                  </p>
+                  <Link
+                    href="/auth/login?redirect=/subscribe"
+                    className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold"
                   >
-                    <Smartphone size={24} style={{ color: '#FFCC00' }} />
-                  </div>
-                  <div>
-                    <h2 className="font-cinzel font-semibold text-lg leading-tight" style={{ fontFamily: 'Cinzel,serif', color: '#FFCC00' }}>
-                      Activate Pro Membership
-                    </h2>
-                    <p className="text-xs tabular-nums" style={{ color: '#8a8060' }}>
-                      2,000 RWF / month — MoMo Pay ID 156833 (Iradukunda Didier)
-                    </p>
-                  </div>
+                    Sign In to Subscribe
+                  </Link>
                 </div>
 
-                <UnifiedPaymentFlow
-                  amount={2000}
-                  minAmount={2000}
-                  purpose="Pro Membership (1 Month)"
-                  subscriptionPlan="pro"
-                  months={1}
-                  defaultEmail={user?.email || ''}
-                  showEmail
-                  onConfirmed={() => router.reload()}
+                <SupportUs
+                  variant="card"
+                  title="MoMo Pay 156833 / Support"
+                  subtitle="Send a support transfer or donation via MoMo Pay 156833 (QR / USSD) or Paypack to merchant Iradukunda Didier."
+                  defaultAmount={selectedPlan.amount}
+                  presetAmounts={[2000, 5000, 18000]}
+                  purpose={selectedPlan.purpose}
+                  defaultEmail=""
+                  merchantName="Iradukunda Didier"
                 />
-              </motion.div>
-            ) : (
-              <div
-                className="p-4 rounded-xl mb-6 text-center"
-                style={{ background: 'rgba(59,130,246,0.06)', border: '1px solid rgba(59,130,246,0.2)' }}
-              >
-                <p className="text-xs mb-3" style={{ color: '#8a8778' }}>
-                  Sign in to link a Pro subscription to your account (MoMo Pay 156833 or Paypack), or support us below.
-                </p>
-                <Link href="/auth/login?redirect=/subscribe">
-                  <motion.div
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
-                    style={{ background: 'rgba(201,168,76,0.12)', border: '1px solid rgba(201,168,76,0.3)', color: '#e8c87a' }}
-                  >
-                    Sign In
-                  </motion.div>
-                </Link>
-              </div>
+              </>
             )}
-
-            {/* Reusable SupportUs component */}
-            <SupportUs
-              variant="card"
-              title="MoMo Pay 156833 / Support"
-              subtitle="Send a support transfer or donation via MoMo Pay 156833 (QR / USSD) or Paypack to merchant Iradukunda Didier."
-              defaultAmount={2000}
-              presetAmounts={[2000, 5000, 10000]}
-              purpose="Pro Membership (1 Month)"
-              defaultEmail={user?.email || ''}
-              merchantName="Iradukunda Didier"
-            />
           </>
         )}
       </div>

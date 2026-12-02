@@ -39,16 +39,17 @@ export default function AnimatedThumbnail({
     <div
       data-testid="animated-thumbnail"
       data-slide-count={validSlides.length}
-      className={`relative ${aspectClass} w-full overflow-hidden bg-[#12121b] ${className}`}
+      className={`relative ${aspectClass} w-full overflow-hidden ${className}`}
+      style={{ background: 'var(--bg3)' }}
     >
       {isBroken ? (
         <div
           className="w-full h-full flex flex-col items-center justify-center gap-1.5 px-3 text-center"
-          style={{ background: 'linear-gradient(145deg, #171724 0%, #0d0d14 100%)' }}
+          style={{ background: 'var(--bg3)' }}
         >
-          <Film size={28} style={{ color: '#c9a84c', opacity: 0.4 }} />
+          <Film size={28} style={{ color: 'var(--gold)', opacity: 0.45 }} />
           {fallbackTitle && (
-            <span className="text-[10px] font-medium line-clamp-2" style={{ color: '#8a8778' }}>
+            <span className="text-[10px] font-medium line-clamp-2" style={{ color: 'var(--muted)' }}>
               {fallbackTitle}
             </span>
           )}

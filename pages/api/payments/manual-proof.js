@@ -5,6 +5,9 @@ import {
   validateManualProofInput,
   buildWhatsAppManualProofUrl,
 } from '../../../lib/momo-manual';
+import { resolveMinimumPaymentAmount, resolvePaymentPurpose } from '../../../lib/paypack-client';
+
+const SUBSCRIPTION_PRICE = process.env.SUBSCRIPTION_PRICE ? parseInt(process.env.SUBSCRIPTION_PRICE, 10) : 2000;
 
 const RATE_LIMIT_MAP = new Map();
 const RATE_LIMIT_WINDOW = 60_000;
@@ -73,12 +76,13 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Please sign in first to submit a Pro subscription payment.' });
   }
 
-  const minAmount =
-    subscription_plan === 'pro'
-      ? 2000
-      : request_id
-      ? 50
-      : 100;
+  const subMonths = subscription_plan === 'pro' ? Math.max(1, Math.min(12, Math.round(Number(months) || 1))) : 1;
+  const minAmount = resolveMinimumPaymentAmount({
+    subscriptionPlan: subscription_plan,
+    requestId: request_id,
+    subscriptionPrice: SUBSCRIPTION_PRICE,
+    months: subMonths,
+  });
 
   const validation = validateManualProofInput({
     amount,
@@ -97,15 +101,13 @@ export default async function handler(req, res) {
 
   const { normalized } = validation;
   const tx_ref = `MOMO_${generateTxRef()}`;
-  const effectivePurpose =
-    purpose ||
-    (subscription_plan === 'pro'
-      ? 'Pro Membership (1 Month)'
-      : game_id
-      ? 'Game Unlock'
-      : request_id
-      ? 'Request Vote Boost'
-      : 'Support Agasobanuye.rw');
+  const effectivePurpose = resolvePaymentPurpose({
+    purpose,
+    subscriptionPlan: subscription_plan,
+    months: subMonths,
+    gameId: game_id,
+    requestId: request_id,
+  });
 
   const { error: txError } = await supabaseAdmin.from('transactions').insert([
     {
@@ -134,10 +136,10 @@ export default async function handler(req, res) {
   }
 
   if (subscription_plan === 'pro' && userId) {
-    const subMonths = Math.max(1, Math.min(12, Number(months) || 1));
-    await supabaseAdmin.from('subscriptions').insert([
+    const { error: subError } = await supabaseAdmin.from('subscriptions').insert([
       {
         user_id: userId,
+        plan_type: 'pro',
         months: subMonths,
         amount: normalized.amount,
         phone: normalized.phone || null,
@@ -147,6 +149,11 @@ export default async function handler(req, res) {
         status: 'pending',
       },
     ]);
+    if (subError) {
+      await supabaseAdmin.from('transactions').delete().eq('tx_ref', tx_ref);
+      console.error('Failed to create manual Pro subscription record:', subError.message);
+      return res.status(500).json({ error: 'Failed to initialize Pro subscription record. Please try again.' });
+    }
   }
 
   const whatsapp_url = buildWhatsAppManualProofUrl({

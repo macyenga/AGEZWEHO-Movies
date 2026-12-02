@@ -73,14 +73,10 @@ export default function Support() {
     setTimeout(() => setCopiedId(''), 2000);
   };
 
-  const handleShare = (p, text) => {
-    if (p.url === null) {
-      navigator.clipboard?.writeText(SITE_URL);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
-      return;
-    }
-    window.open(p.url(SITE_URL, text), '_blank', 'noopener,noreferrer');
+  const handleCopyShareLink = () => {
+    navigator.clipboard?.writeText(SITE_URL);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
   };
 
   const pct =
@@ -98,7 +94,7 @@ export default function Support() {
       />
       <CinematicBackground />
 
-      <div className="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 pt-28 md:pt-24 pb-24 space-y-6">
+      <div className="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 pt-32 md:pt-24 pb-24 space-y-6">
         {/* Back */}
         <motion.div initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }}>
           <Link
@@ -313,16 +309,28 @@ export default function Support() {
             <Share2 size={12} /> Share Agasobanuye.rw
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {SHARE_PLATFORMS.map((p) => (
-              <button
-                key={p.name}
-                type="button"
-                onClick={() => handleShare(p, SHARE_TEXT)}
-                className="btn-ghost px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer text-center"
-              >
-                {p.url === null && copiedLink ? 'Copied!' : p.name}
-              </button>
-            ))}
+            {SHARE_PLATFORMS.map((p) =>
+              p.url === null ? (
+                <button
+                  key={p.name}
+                  type="button"
+                  onClick={handleCopyShareLink}
+                  className="btn-ghost px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer text-center"
+                >
+                  {copiedLink ? 'Copied!' : p.name}
+                </button>
+              ) : (
+                <a
+                  key={p.name}
+                  href={p.url(SITE_URL, SHARE_TEXT)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-ghost px-3 py-2.5 rounded-xl text-xs font-semibold text-center no-underline"
+                >
+                  {p.name}
+                </a>
+              )
+            )}
           </div>
         </div>
       </div>

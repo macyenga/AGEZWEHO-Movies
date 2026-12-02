@@ -83,7 +83,7 @@ export default function ComingSoonSection({ items }) {
               className="group relative hover:z-20 rounded-2xl p-3.5 flex gap-3.5 items-stretch transition-colors hover:border-[var(--border2)]"
             >
               {/* Poster */}
-              <div className="relative w-24 sm:w-28 aspect-[2/3] rounded-xl overflow-hidden flex-shrink-0 bg-[#13131e]">
+              <div className="relative w-24 sm:w-28 aspect-[2/3] rounded-xl overflow-hidden flex-shrink-0" style={{ background: 'var(--bg3)' }}>
                 {movie.poster_url ? (
                   <img
                     src={movie.poster_url}

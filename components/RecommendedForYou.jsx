@@ -200,6 +200,7 @@ export default function RecommendedForYou() {
             {recommendations.map((movie, idx) => (
               <motion.div
                 key={movie.id || movie.imdbID || idx}
+                data-movie-reveal-card="true"
                 whileHover={{ scale: 1.03, y: -3 }}
                 onClick={() => setSelectedMovie(movie)}
                 className="flex-shrink-0 cursor-pointer rounded-xl overflow-hidden group/card transition-colors hover:border-[var(--border2)]"
@@ -211,7 +212,7 @@ export default function RecommendedForYou() {
                 }}
               >
                 {/* Poster */}
-                <div className="relative aspect-[2/3] overflow-hidden bg-[#12121b]">
+                <div className="relative aspect-[2/3] overflow-hidden" style={{ background: 'var(--bg3)' }}>
                   {movie.poster_url ? (
                     <img
                       src={movie.poster_url}
@@ -229,11 +230,11 @@ export default function RecommendedForYou() {
                     className="w-full h-full items-center justify-center flex-col gap-1.5 px-3 text-center"
                     style={{
                       display: movie.poster_url ? 'none' : 'flex',
-                      background: 'linear-gradient(145deg, #171724 0%, #0d0d14 100%)',
+                      background: 'var(--bg3)',
                     }}
                   >
                     <Film size={24} style={{ color: GOLD, opacity: 0.45 }} />
-                    <span className="text-[11px] font-medium line-clamp-2" style={{ color: '#cbd5e1' }}>
+                    <span className="text-[11px] font-medium line-clamp-2" style={{ color: 'var(--text2)' }}>
                       {movie.title}
                     </span>
                   </div>
@@ -292,23 +293,29 @@ export default function RecommendedForYou() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            style={{ background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)' }}
+            style={{ background: 'rgba(0,0,0,0.78)', backdropFilter: 'blur(8px)' }}
             onClick={() => setSelectedMovie(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedMovie.title}
           >
             <motion.div
-              initial={{ scale: 0.92, opacity: 0, y: 15 }}
+              initial={{ scale: 0.94, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.92, opacity: 0, y: 15 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              exit={{ scale: 0.94, opacity: 0, y: 12 }}
+              transition={{ duration: 0.18 }}
               className="relative w-full max-w-lg rounded-2xl overflow-hidden"
               style={{
-                background: 'linear-gradient(135deg, rgba(20,20,32,0.96) 0%, rgba(12,12,18,0.98) 100%)',
-                border: '1px solid rgba(201,168,76,0.3)',
-                boxShadow: '0 20px 60px rgba(0,0,0,0.8)',
+                background: 'var(--bg3)',
+                border: '1px solid var(--border2)',
+                boxShadow: 'var(--shadow-card)',
               }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+              <div
+                className="flex items-center justify-between px-5 py-4"
+                style={{ borderBottom: '1px solid var(--border)' }}
+              >
                 <div className="flex items-center gap-2">
                   <Sparkles size={14} style={{ color: GOLD }} />
                   <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: GOLD_LIGHT }}>
@@ -316,18 +323,25 @@ export default function RecommendedForYou() {
                   </span>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setSelectedMovie(null)}
-                  className="p-1 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
+                  aria-label="Close recommendation details"
+                  className="p-1.5 rounded-lg transition-colors cursor-pointer"
+                  style={{ color: 'var(--muted)', background: 'var(--bg-ghost)' }}
                 >
-                  <X size={18} />
+                  <X size={16} />
                 </button>
               </div>
 
               <div className="p-6 flex flex-col sm:flex-row gap-5">
-                <div className="w-28 sm:w-36 flex-shrink-0 rounded-xl overflow-hidden border border-white/10 shadow-lg">
+                <div
+                  className="w-28 sm:w-36 flex-shrink-0 rounded-xl overflow-hidden shadow-md"
+                  style={{ border: '1px solid var(--border)' }}
+                >
                   <img
                     src={selectedMovie.poster_url}
                     alt={selectedMovie.title}
+                    referrerPolicy="no-referrer"
                     className="w-full aspect-[2/3] object-cover"
                     onError={(e) => {
                       e.target.src = 'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&auto=format&fit=crop&q=80';
@@ -341,22 +355,25 @@ export default function RecommendedForYou() {
                       <span className="badge badge-gold text-[9px]">Matched: {selectedMovie.matchedGenre}</span>
                     )}
                     {selectedMovie.year && (
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-white/5 text-gray-300">
+                      <span
+                        className="text-[10px] px-2 py-0.5 rounded tabular-nums"
+                        style={{ background: 'var(--bg-ghost)', color: 'var(--text2)', border: '1px solid var(--border)' }}
+                      >
                         {selectedMovie.year}
                       </span>
                     )}
                     {selectedMovie.rating && (
-                      <span className="flex items-center gap-1 text-[11px] font-semibold" style={{ color: GOLD }}>
-                        <Star size={10} fill={GOLD} /> {selectedMovie.rating}
+                      <span className="flex items-center gap-1 text-[11px] font-semibold tabular-nums" style={{ color: GOLD_LIGHT }}>
+                        <Star size={10} fill="currentColor" /> {selectedMovie.rating}
                       </span>
                     )}
                   </div>
 
-                  <h3 className="font-cinzel text-base sm:text-lg font-bold leading-tight mb-2" style={{ color: '#e8e4d8' }}>
+                  <h3 className="font-cinzel text-base sm:text-lg font-bold leading-tight mb-2" style={{ color: 'var(--text)' }}>
                     {selectedMovie.title}
                   </h3>
 
-                  <p className="text-xs leading-relaxed text-gray-400 mb-4 line-clamp-3">
+                  <p className="text-xs leading-relaxed mb-4 line-clamp-3" style={{ color: 'var(--muted)' }}>
                     {selectedMovie.overview ||
                       `Recommended because you recently explored ${selectedMovie.matchedGenre || 'movies'} on Agasobanuye.rw.`}
                   </p>
@@ -366,13 +383,7 @@ export default function RecommendedForYou() {
                       href={`/requests?title=${encodeURIComponent(selectedMovie.title)}&year=${encodeURIComponent(
                         selectedMovie.year || ''
                       )}`}
-                      className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold transition-all"
-                      style={{
-                        background: 'linear-gradient(135deg, rgba(201,168,76,0.22), rgba(201,168,76,0.1))',
-                        border: '1px solid rgba(201,168,76,0.4)',
-                        color: GOLD_LIGHT,
-                        textDecoration: 'none',
-                      }}
+                      className="btn-primary w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold"
                     >
                       <Inbox size={13} /> {t.recommended.requestTranslation}
                     </Link>
@@ -380,13 +391,7 @@ export default function RecommendedForYou() {
                     <div className="flex gap-2">
                       <Link
                         href={`/finder?q=${encodeURIComponent(selectedMovie.title)}`}
-                        className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-medium"
-                        style={{
-                          background: 'rgba(255,255,255,0.04)',
-                          border: '1px solid rgba(255,255,255,0.08)',
-                          color: '#e8e4d8',
-                          textDecoration: 'none',
-                        }}
+                        className="btn-ghost flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-medium"
                       >
                         <Search size={11} /> {t.recommended.searchLibrary}
                       </Link>
@@ -396,12 +401,11 @@ export default function RecommendedForYou() {
                           href={`https://www.imdb.com/title/${selectedMovie.imdbID}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-[11px] font-medium"
+                          className="flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-[11px] font-semibold"
                           style={{
-                            background: 'rgba(245,197,24,0.1)',
-                            border: '1px solid rgba(245,197,24,0.3)',
-                            color: '#f5c518',
-                            textDecoration: 'none',
+                            background: 'var(--warn-bg)',
+                            border: '1px solid var(--warn-border)',
+                            color: 'var(--warn)',
                           }}
                         >
                           IMDb <ExternalLink size={10} />
