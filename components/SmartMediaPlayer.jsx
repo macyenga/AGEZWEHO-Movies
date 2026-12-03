@@ -11,6 +11,10 @@ import {
   Tv2,
   Volume2,
   VolumeX,
+  Settings2,
+  Languages,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import {
   normalizeSubtitles,
@@ -22,10 +26,14 @@ import {
   extractExternalDomain,
 } from '../lib/editorial';
 import { useSubtitleProfile } from '../hooks/useSubtitleProfile';
+import { useSubtitleSettings } from '../hooks/useSubtitleSettings';
 import {
-  findPreferredSubtitleTrack,
-  getSubtitleOverlayStyleProps,
-} from '../lib/subtitle-profile';
+  SUBTITLE_DISPLAY_MODES,
+  computeSubtitleOverlayStyles,
+  resolveOriginalAndRwTracks,
+  resolveTrackForMode,
+} from '../lib/subtitle-appearance';
+import SubtitleSettingsPanel from './SubtitleSettingsPanel';
 import Link from 'next/link';
 
 const GOLD = 'var(--gold)';
@@ -54,6 +62,32 @@ function withPlaybackParams(source, { mute = true } = {}) {
   }
 }
 
+async function fetchTrackCues(track) {
+  if (!track) return [];
+  if (track.rawText) {
+    return parseVttCues(track.rawText);
+  }
+  const url = String(track.url || '').trim();
+  const canFetchSameOrigin = url.startsWith('/api/subtitles/') || url.startsWith('blob:');
+  if (!canFetchSameOrigin) return [];
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    const text = await res.text();
+    return text ? parseVttCues(text) : [];
+  } catch {
+    return [];
+  }
+}
+
+function findCueAtTime(cues, sec) {
+  if (!Array.isArray(cues) || cues.length === 0) return '';
+  const matched = cues.find((c) => sec >= c.startSec && sec <= c.endSec);
+  if (matched) return matched.text;
+  if (sec < cues[0].startSec + 0.5) return cues[0].text;
+  return '';
+}
+
 export default function SmartMediaPlayer({
   movie,
   initialSourceId = null,
@@ -63,7 +97,15 @@ export default function SmartMediaPlayer({
   autoPlayMuted = true,
   onClose = null,
 }) {
-  const { preferences, savedTracks } = useSubtitleProfile();
+  const { savedTracks } = useSubtitleProfile();
+  const {
+    settings: subtitleSettings,
+    updateSettings: updateSubtitleSettings,
+    setMode: setSubtitleMode,
+    toggleCaptions,
+    resetDefaults: resetSubtitleDefaults,
+  } = useSubtitleSettings();
+
   const sources = useMemo(() => resolvePreviewSourcesWithTrailerFallback(movie), [movie]);
   const movieTracks = useMemo(
     () => normalizeSubtitles(movie?.subtitles, movie?.subtitle_url, movie?.language || 'Kinyarwanda'),
@@ -91,34 +133,86 @@ export default function SmartMediaPlayer({
 
   const [selectedSourceId, setSelectedSourceId] = useState(initialSourceId || sources[0]?.id || '');
   const [localTracks, setLocalTracks] = useState([]);
-  const [selectedSubId, setSelectedSubId] = useState(
-    initialSubtitleId || movieTracks[0]?.id || 'off'
-  );
+  const [customTrackId, setCustomTrackId] = useState(null);
   const [mutedPreview, setMutedPreview] = useState(Boolean(autoPlayMuted));
-  const [activeCueText, setActiveCueText] = useState('');
-  const [cues, setCues] = useState([]);
+  const [rwCues, setRwCues] = useState([]);
+  const [origCues, setOrigCues] = useState([]);
+  const [activeRwText, setActiveRwText] = useState('');
+  const [activeOrigText, setActiveOrigText] = useState('');
   const [subError, setSubError] = useState('');
-  const [iframeElapsedSec, setIframeElapsedSec] = useState(0);
+  const [iframeElapsedSec, setIframeElapsedSec] = useState(0.5);
+  const [showSettingsPanel, setShowSettingsPanel] = useState(false);
 
   const videoRef = useRef(null);
   const fileInputRef = useRef(null);
   const blobUrlsRef = useRef([]);
-  const userTouchedSubtitleRef = useRef(false);
+  const prevInitialSubIdRef = useRef(initialSubtitleId);
 
-  const allTracks = useMemo(
-    () => [
+  // Build available tracks including clean virtual Original/Kinyarwanda preview counterparts if missing
+  const allTracks = useMemo(() => {
+    const base = [
       ...movieTracks,
       ...profileTracks,
       ...(Array.isArray(extraTracks) ? extraTracks : []),
       ...localTracks,
-    ],
-    [movieTracks, profileTracks, extraTracks, localTracks]
+    ];
+    const encodedTitle = encodeURIComponent(String(movie?.title || 'Agasobanuye.rw'));
+    const { rwTrack, originalTrack } = resolveOriginalAndRwTracks(base);
+    const enriched = [...base];
+
+    if (!rwTrack) {
+      enriched.push({
+        id: `preview-rw-${movie?.id || 'default'}`,
+        language: 'Kinyarwanda',
+        label: 'Kinyarwanda (Preview VTT)',
+        url: `/api/subtitles/sample?lang=rw&title=${encodedTitle}`,
+        format: 'vtt',
+      });
+    }
+    if (!originalTrack) {
+      const origLang = movie?.language && !/kinyarwanda/i.test(movie.language) ? movie.language : 'English';
+      enriched.push({
+        id: `preview-orig-${movie?.id || 'default'}`,
+        language: origLang,
+        label: `${origLang} Original (Preview VTT)`,
+        url: `/api/subtitles/sample?lang=en&title=${encodedTitle}`,
+        format: 'vtt',
+      });
+    }
+    return enriched;
+  }, [movieTracks, profileTracks, extraTracks, localTracks, movie?.id, movie?.title, movie?.language]);
+
+  const { rwTrack, originalTrack } = useMemo(
+    () => resolveOriginalAndRwTracks(allTracks),
+    [allTracks]
   );
 
-  const overlayStyleProps = useMemo(
-    () => getSubtitleOverlayStyleProps(preferences),
-    [preferences]
+  const customTrack = useMemo(
+    () => (customTrackId ? allTracks.find((t) => t.id === customTrackId) || null : null),
+    [allTracks, customTrackId]
   );
+
+  const activePrimaryTrack = useMemo(() => {
+    if (!subtitleSettings.captionsEnabled) return null;
+    if (customTrack) return customTrack;
+    return resolveTrackForMode(allTracks, subtitleSettings.mode);
+  }, [subtitleSettings.captionsEnabled, subtitleSettings.mode, customTrack, allTracks]);
+
+  const overlayStyles = useMemo(
+    () => computeSubtitleOverlayStyles(subtitleSettings),
+    [subtitleSettings]
+  );
+
+  useEffect(() => {
+    if (
+      initialSubtitleId &&
+      initialSubtitleId !== prevInitialSubIdRef.current &&
+      allTracks.some((t) => t.id === initialSubtitleId)
+    ) {
+      prevInitialSubIdRef.current = initialSubtitleId;
+      setCustomTrackId(initialSubtitleId);
+    }
+  }, [initialSubtitleId, allTracks]);
 
   useEffect(() => {
     if (initialSourceId && sources.some((s) => s.id === initialSourceId)) {
@@ -127,25 +221,6 @@ export default function SmartMediaPlayer({
       setSelectedSourceId(sources[0]?.id || '');
     }
   }, [initialSourceId, sources, selectedSourceId]);
-
-  useEffect(() => {
-    if (initialSubtitleId && allTracks.some((t) => t.id === initialSubtitleId)) {
-      setSelectedSubId(initialSubtitleId);
-      return;
-    }
-
-    if (!userTouchedSubtitleRef.current && preferences.autoApplyInPlayer && allTracks.length > 0) {
-      const preferred = findPreferredSubtitleTrack(allTracks, preferences);
-      if (preferred && preferred.id !== selectedSubId) {
-        setSelectedSubId(preferred.id);
-        return;
-      }
-    }
-
-    if (selectedSubId !== 'off' && !allTracks.some((t) => t.id === selectedSubId)) {
-      setSelectedSubId(allTracks[0]?.id || 'off');
-    }
-  }, [initialSubtitleId, allTracks, selectedSubId, preferences]);
 
   useEffect(() => {
     return () => {
@@ -161,7 +236,6 @@ export default function SmartMediaPlayer({
   }, []);
 
   const activeSource = sources.find((s) => s.id === selectedSourceId) || sources[0] || null;
-  const activeTrack = selectedSubId === 'off' ? null : allTracks.find((t) => t.id === selectedSubId) || null;
   const resolvedEmbedUrl = useMemo(
     () => withPlaybackParams(activeSource, { mute: mutedPreview }),
     [activeSource, mutedPreview]
@@ -169,8 +243,7 @@ export default function SmartMediaPlayer({
   const externalHost = activeSource?.url ? extractExternalDomain(activeSource.url) : '';
 
   useEffect(() => {
-    setIframeElapsedSec(0);
-    setActiveCueText('');
+    setIframeElapsedSec(0.5);
   }, [activeSource?.id]);
 
   // Keep HTML5 video element muted state synchronized when toggled
@@ -180,68 +253,74 @@ export default function SmartMediaPlayer({
     }
   }, [mutedPreview, resolvedEmbedUrl]);
 
-  // Load cue text for custom subtitle preview/overlay when track is local blob or same-origin /api/subtitles
+  // Load cue data for both Kinyarwanda and Original tracks so toggling/bilingual switching is instantaneous
   useEffect(() => {
-    if (!activeTrack) {
-      setCues([]);
-      setActiveCueText('');
-      return;
-    }
-
-    if (activeTrack.rawText) {
-      setCues(parseVttCues(activeTrack.rawText));
-      return;
-    }
-
-    const canFetchSameOrigin = activeTrack.url.startsWith('/api/subtitles/') || activeTrack.url.startsWith('blob:');
-    if (!canFetchSameOrigin) {
-      setCues([]);
-      return;
-    }
-
     let cancelled = false;
-    fetch(activeTrack.url)
-      .then((res) => (res.ok ? res.text() : ''))
-      .then((text) => {
-        if (!cancelled && text) {
-          setCues(parseVttCues(text));
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setCues([]);
-      });
+    const effectiveRw = customTrack || rwTrack;
+    const effectiveOrig = originalTrack;
+
+    Promise.all([
+      effectiveRw ? fetchTrackCues(effectiveRw) : Promise.resolve([]),
+      effectiveOrig ? fetchTrackCues(effectiveOrig) : Promise.resolve([]),
+    ]).then(([rwList, origList]) => {
+      if (cancelled) return;
+      setRwCues(rwList);
+      setOrigCues(origList);
+    });
 
     return () => {
       cancelled = true;
     };
-  }, [activeTrack]);
+  }, [rwTrack, originalTrack, customTrack]);
 
   // Lightweight preview clock for embedded iframes when cues are available
   useEffect(() => {
-    if (!activeSource || activeSource.playerType !== 'iframe' || cues.length === 0) return undefined;
+    if (!activeSource || activeSource.playerType !== 'iframe') return undefined;
+    if (rwCues.length === 0 && origCues.length === 0) return undefined;
     const timer = setInterval(() => {
-      setIframeElapsedSec((prev) => (prev + 0.5) % 20);
+      setIframeElapsedSec((prev) => {
+        const next = prev + 0.5;
+        return next >= 16 ? 0.5 : next;
+      });
     }, 500);
     return () => clearInterval(timer);
-  }, [activeSource, cues.length]);
+  }, [activeSource, rwCues.length, origCues.length]);
 
   useEffect(() => {
-    if (!activeTrack || cues.length === 0) {
-      setActiveCueText('');
+    if (!subtitleSettings.captionsEnabled) {
+      setActiveRwText('');
+      setActiveOrigText('');
       return;
     }
     if (activeSource?.playerType === 'iframe') {
-      const matched = cues.find((c) => iframeElapsedSec >= c.startSec && iframeElapsedSec <= c.endSec);
-      setActiveCueText(matched ? matched.text : '');
+      setActiveRwText(findCueAtTime(rwCues, iframeElapsedSec));
+      setActiveOrigText(findCueAtTime(origCues, iframeElapsedSec));
     }
-  }, [activeTrack, cues, iframeElapsedSec, activeSource?.playerType]);
+  }, [
+    subtitleSettings.captionsEnabled,
+    rwCues,
+    origCues,
+    iframeElapsedSec,
+    activeSource?.playerType,
+  ]);
 
   const handleVideoTimeUpdate = () => {
     const vid = videoRef.current;
-    if (!vid || cues.length === 0) return;
+    if (!vid) return;
     const sec = vid.currentTime;
-    const matched = cues.find((c) => sec >= c.startSec && sec <= c.endSec);
-    setActiveCueText(matched ? matched.text : '');
+    setActiveRwText(findCueAtTime(rwCues, sec));
+    setActiveOrigText(findCueAtTime(origCues, sec));
+  };
+
+  const handleModeSwitch = (nextMode) => {
+    setCustomTrackId(null);
+    setSubtitleMode(nextMode);
+  };
+
+  const handleSelectSpecificTrack = (track) => {
+    if (!track) return;
+    setCustomTrackId(track.id);
+    updateSubtitleSettings({ captionsEnabled: true });
   };
 
   const handleUploadSubtitleFile = (e) => {
@@ -273,7 +352,8 @@ export default function SmartMediaPlayer({
         rawText: vttText,
       };
       setLocalTracks((prev) => [...prev, trackObj]);
-      setSelectedSubId(newId);
+      setCustomTrackId(newId);
+      updateSubtitleSettings({ captionsEnabled: true });
     };
     reader.onerror = () => {
       setSubError('Could not read subtitle file.');
@@ -299,6 +379,22 @@ export default function SmartMediaPlayer({
     );
   }
 
+  const showRw =
+    subtitleSettings.captionsEnabled &&
+    (Boolean(customTrack) ||
+      subtitleSettings.mode === 'rw' ||
+      subtitleSettings.mode === 'bilingual');
+  const showOrig =
+    subtitleSettings.captionsEnabled &&
+    !customTrack &&
+    (subtitleSettings.mode === 'original' || subtitleSettings.mode === 'bilingual');
+
+  const displayRwLine = activeRwText || (rwCues[0]?.text ?? '');
+  const displayOrigLine = activeOrigText || (origCues[0]?.text ?? '');
+  const hasVisibleOverlay =
+    subtitleSettings.captionsEnabled &&
+    ((showRw && Boolean(displayRwLine)) || (showOrig && Boolean(displayOrigLine)));
+
   return (
     <div
       data-testid="smart-media-player"
@@ -317,7 +413,7 @@ export default function SmartMediaPlayer({
       >
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide min-w-0">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold shrink-0 mr-1" style={{ color: GOLD_LIGHT }}>
-            <Tv2 size={14} />
+            <Tv2 size={14} aria-hidden="true" />
             <span>{compact ? 'Auto-Playing Preview' : 'Instant Auto-Preview'}</span>
           </span>
 
@@ -343,7 +439,7 @@ export default function SmartMediaPlayer({
                       }
                 }
               >
-                <Play size={10} fill={active ? 'currentColor' : 'none'} />
+                <Play size={10} fill={active ? 'currentColor' : 'none'} aria-hidden="true" />
                 <span>{src.label}</span>
               </button>
             );
@@ -363,7 +459,7 @@ export default function SmartMediaPlayer({
               color: mutedPreview ? GOLD_LIGHT : 'var(--green)',
             }}
           >
-            {mutedPreview ? <VolumeX size={12} /> : <Volume2 size={12} />}
+            {mutedPreview ? <VolumeX size={12} aria-hidden="true" /> : <Volume2 size={12} aria-hidden="true" />}
             <span>{mutedPreview ? 'Unmute' : 'Sound On'}</span>
           </button>
 
@@ -375,7 +471,7 @@ export default function SmartMediaPlayer({
               className="btn-ghost inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap"
             >
               <span>{externalHost ? `Open (${externalHost})` : 'Open Source'}</span>
-              <ExternalLink size={11} />
+              <ExternalLink size={11} aria-hidden="true" />
             </a>
           )}
           {onClose && (
@@ -414,7 +510,7 @@ export default function SmartMediaPlayer({
                 src={tr.url}
                 srcLang={tr.language.toLowerCase().slice(0, 2) || 'rw'}
                 label={tr.label}
-                default={activeTrack?.id === tr.id}
+                default={activePrimaryTrack?.id === tr.id}
               />
             ))}
           </video>
@@ -431,121 +527,253 @@ export default function SmartMediaPlayer({
         )}
 
         {/* Live Synchronized Subtitle Overlay */}
-        {activeTrack && activeCueText && (
+        {hasVisibleOverlay && (
           <div
             data-testid="live-subtitle-overlay"
-            className="pointer-events-none absolute inset-x-4 bottom-10 flex justify-center"
+            className="pointer-events-none absolute inset-x-4 bottom-8 sm:bottom-10 flex justify-center z-20"
           >
             <div
-              className={`max-w-xl px-3.5 py-1.5 rounded-lg text-center font-semibold leading-snug whitespace-pre-line ${overlayStyleProps.fontSizeClass}`}
-              style={overlayStyleProps.style}
+              data-testid="live-subtitle-box"
+              className="max-w-2xl px-4 py-2 rounded-xl text-center transition-all duration-150"
+              style={{
+                backgroundColor: overlayStyles.backgroundColor,
+                border: overlayStyles.border,
+                backdropFilter: overlayStyles.backdropFilter,
+              }}
             >
-              {activeCueText}
+              {showRw && displayRwLine && (
+                <p
+                  data-testid="smart-overlay-rw-line"
+                  className="font-bold leading-snug whitespace-pre-line"
+                  style={{
+                    fontSize: overlayStyles.rwFontSize,
+                    color: overlayStyles.primaryColor,
+                    textShadow: overlayStyles.textShadow,
+                  }}
+                >
+                  {displayRwLine}
+                </p>
+              )}
+
+              {showOrig && displayOrigLine && (
+                <p
+                  data-testid="smart-overlay-orig-line"
+                  className="font-medium leading-snug whitespace-pre-line mt-0.5"
+                  style={{
+                    fontSize: overlayStyles.origFontSize,
+                    color: showRw ? overlayStyles.secondaryColor : overlayStyles.primaryColor,
+                    textShadow: overlayStyles.textShadow,
+                    opacity: showRw ? 0.92 : 1,
+                  }}
+                >
+                  {displayOrigLine}
+                </p>
+              )}
             </div>
           </div>
         )}
       </div>
 
-      {/* Subtitle Selector & Upload Dock */}
+      {/* Subtitle Language Toggle Bar + Appearance Settings Control */}
       <div
-        className="px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+        className="px-4 py-3 space-y-3"
         style={{ borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-card-subtle)' }}
       >
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold shrink-0" style={{ color: 'var(--text2)' }}>
-            <Subtitles size={14} style={{ color: GOLD_LIGHT }} />
-            <span>Subtitles:</span>
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          {/* Original ↔ Kinyarwanda Language Controls */}
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Embedded player subtitle language">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold shrink-0 mr-1" style={{ color: 'var(--text2)' }}>
+              <Languages size={14} style={{ color: GOLD_LIGHT }} aria-hidden="true" />
+              <span>Translation:</span>
+            </span>
 
-          <button
-            type="button"
-            onClick={() => {
-              userTouchedSubtitleRef.current = true;
-              setSelectedSubId('off');
-            }}
-            className="px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer transition-colors"
-            style={
-              selectedSubId === 'off'
-                ? { background: 'var(--bg-ghost-hover)', border: '1px solid var(--border2)', color: 'var(--text)' }
-                : { background: 'var(--bg-ghost)', border: '1px solid var(--border-subtle)', color: 'var(--muted)' }
-            }
-          >
-            Off
-          </button>
-
-          {allTracks.map((tr) => {
-            const active = activeTrack?.id === tr.id;
-            return (
-              <button
-                key={tr.id}
-                type="button"
-                onClick={() => {
-                  userTouchedSubtitleRef.current = true;
-                  setSelectedSubId(tr.id);
-                }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer transition-colors"
-                style={
-                  active
-                    ? {
-                        background: 'var(--green-bg)',
-                        border: '1px solid var(--green-border)',
-                        color: 'var(--green)',
-                      }
-                    : {
-                        background: 'var(--bg-ghost)',
-                        border: '1px solid var(--border)',
-                        color: 'var(--text2)',
-                      }
-                }
-              >
-                {active && <Check size={10} />}
-                <span>{tr.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <Link
-            href="/subtitles"
-            className="btn-ghost inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium"
-          >
-            <span>Subtitle Profile</span>
-          </Link>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".srt,.vtt"
-            onChange={handleUploadSubtitleFile}
-            className="hidden"
-            aria-label="Load SRT or VTT subtitle file"
-          />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            data-testid="load-subtitle-btn"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium cursor-pointer transition-colors"
-            style={{
-              background: 'var(--accent-bg)',
-              border: '1px solid var(--accent-border)',
-              color: GOLD_LIGHT,
-            }}
-          >
-            <Upload size={11} />
-            <span>Load .SRT / .VTT</span>
-          </button>
-
-          {activeTrack && activeTrack.url && (
-            <a
-              href={activeTrack.url}
-              download={`${(movie.title || 'subtitle').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${activeTrack.language.toLowerCase()}.vtt`}
-              className="btn-ghost inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium"
+            <button
+              type="button"
+              onClick={toggleCaptions}
+              aria-pressed={subtitleSettings.captionsEnabled}
+              data-testid="player-captions-toggle"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors"
+              style={
+                subtitleSettings.captionsEnabled
+                  ? {
+                      background: 'var(--green-bg)',
+                      border: '1px solid var(--green-border)',
+                      color: 'var(--green)',
+                    }
+                  : {
+                      background: 'var(--bg-ghost)',
+                      border: '1px solid var(--border)',
+                      color: 'var(--muted)',
+                    }
+              }
             >
-              <Download size={11} />
-              <span>Save Subtitle</span>
-            </a>
-          )}
+              {subtitleSettings.captionsEnabled ? <Eye size={11} aria-hidden="true" /> : <EyeOff size={11} aria-hidden="true" />}
+              <span>{subtitleSettings.captionsEnabled ? 'Captions On' : 'Off'}</span>
+            </button>
+
+            {SUBTITLE_DISPLAY_MODES.map((m) => {
+              const active =
+                subtitleSettings.captionsEnabled &&
+                !customTrack &&
+                subtitleSettings.mode === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => handleModeSwitch(m.id)}
+                  aria-pressed={active}
+                  data-testid={`player-mode-${m.id}`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors"
+                  style={
+                    active
+                      ? {
+                          background: 'var(--accent-bg)',
+                          border: '1px solid var(--accent-border)',
+                          color: GOLD_LIGHT,
+                        }
+                      : {
+                          background: 'var(--bg-ghost)',
+                          border: '1px solid var(--border)',
+                          color: 'var(--text2)',
+                        }
+                  }
+                >
+                  {active && <Check size={10} aria-hidden="true" />}
+                  <span>{m.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Appearance Settings Trigger & File Actions */}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowSettingsPanel((v) => !v)}
+              aria-expanded={showSettingsPanel}
+              data-testid="player-subtitle-settings-toggle"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors"
+              style={
+                showSettingsPanel
+                  ? {
+                      background: 'var(--accent-bg)',
+                      border: '1px solid var(--accent-border)',
+                      color: GOLD_LIGHT,
+                    }
+                  : {
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border)',
+                      color: 'var(--text)',
+                    }
+              }
+            >
+              <Settings2 size={12} aria-hidden="true" />
+              <span>Subtitle Settings</span>
+              <span className="font-mono tabular-nums" style={{ color: 'var(--muted)' }}>
+                {overlayStyles.sizeLabel.split(' ')[0]} · {subtitleSettings.bgOpacity}%
+              </span>
+            </button>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".srt,.vtt"
+              onChange={handleUploadSubtitleFile}
+              className="hidden"
+              aria-label="Load SRT or VTT subtitle file"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              data-testid="load-subtitle-btn"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium cursor-pointer whitespace-nowrap transition-colors"
+              style={{
+                background: 'var(--accent-bg)',
+                border: '1px solid var(--accent-border)',
+                color: GOLD_LIGHT,
+              }}
+            >
+              <Upload size={11} aria-hidden="true" />
+              <span>Load .SRT / .VTT</span>
+            </button>
+
+            {activePrimaryTrack && activePrimaryTrack.url && (
+              <a
+                href={activePrimaryTrack.url}
+                download={`${(movie.title || 'subtitle').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${activePrimaryTrack.language.toLowerCase()}.vtt`}
+                className="btn-ghost inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap"
+              >
+                <Download size={11} aria-hidden="true" />
+                <span>Save</span>
+              </a>
+            )}
+
+            <Link
+              href="/subtitles"
+              className="btn-ghost inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap"
+            >
+              <span>Studio</span>
+            </Link>
+          </div>
         </div>
+
+        {/* Attached File Tracks Row */}
+        {allTracks.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-2" style={{ borderTop: '1px solid var(--border-subtle)' }}>
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium mr-1" style={{ color: 'var(--muted)' }}>
+              <Subtitles size={12} aria-hidden="true" />
+              <span>Tracks:</span>
+            </span>
+            {allTracks.map((tr) => {
+              const active = activePrimaryTrack?.id === tr.id;
+              return (
+                <button
+                  key={tr.id}
+                  type="button"
+                  onClick={() => handleSelectSpecificTrack(tr)}
+                  aria-pressed={active}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer whitespace-nowrap transition-colors"
+                  style={
+                    active
+                      ? {
+                          background: 'var(--green-bg)',
+                          border: '1px solid var(--green-border)',
+                          color: 'var(--green)',
+                        }
+                      : {
+                          background: 'var(--bg-ghost)',
+                          border: '1px solid var(--border)',
+                          color: 'var(--text2)',
+                        }
+                  }
+                >
+                  {active && <Check size={10} aria-hidden="true" />}
+                  <span>{tr.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Expandable Subtitle Settings Panel */}
+        {showSettingsPanel && (
+          <SubtitleSettingsPanel
+            settings={subtitleSettings}
+            onUpdateSettings={(patch) => {
+              if (patch.mode) setCustomTrackId(null);
+              updateSubtitleSettings(patch);
+            }}
+            onResetDefaults={() => {
+              setCustomTrackId(null);
+              resetSubtitleDefaults();
+            }}
+            onClose={() => setShowSettingsPanel(false)}
+            sampleRwText={displayRwLine || undefined}
+            sampleOriginalText={displayOrigLine || undefined}
+            showModeSelector
+            testIdPrefix="player-settings"
+          />
+        )}
       </div>
 
       {subError && (

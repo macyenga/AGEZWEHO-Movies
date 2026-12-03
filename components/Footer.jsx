@@ -36,6 +36,7 @@ export default function Footer() {
   const footerLinks = [
     { href: '/', label: t.footer.links.explore },
     { href: '/live', label: t.nav.liveTv || 'Live TV' },
+    { href: '/music', label: t.footer.links.music || 'Music TV' },
     { href: '/finder', label: t.footer.links.finder },
     { href: '/subtitles', label: 'Subtitles Studio' },
     { href: '/requests', label: t.footer.links.requests },

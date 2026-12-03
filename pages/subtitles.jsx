@@ -152,13 +152,22 @@ export default function SubtitlesPage() {
               </p>
             </div>
           </div>
-          <Link
-            href="/requests"
-            className="text-xs font-semibold hover:underline whitespace-nowrap shrink-0"
-            style={{ color: 'var(--gold2)' }}
-          >
-            Request a Movie Subtitle →
-          </Link>
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <Link
+              href="/music"
+              className="text-xs font-semibold hover:underline whitespace-nowrap"
+              style={{ color: 'var(--blue)' }}
+            >
+              AI Music Translator (Kinyarwanda Lyrics) →
+            </Link>
+            <Link
+              href="/requests"
+              className="text-xs font-semibold hover:underline whitespace-nowrap"
+              style={{ color: 'var(--gold2)' }}
+            >
+              Request a Movie Subtitle →
+            </Link>
+          </div>
         </section>
 
         <SubtitleProfilePanel

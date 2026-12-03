@@ -24,6 +24,7 @@ import {
   Wallet,
   Subtitles,
   Radio,
+  Music2,
   Sun,
   Moon,
 } from 'lucide-react';
@@ -52,12 +53,13 @@ export default function Navbar() {
   const primaryLinks = [
     { href: '/', label: t.nav.explore, icon: Home },
     { href: '/live', label: t.nav.liveTv || 'Live TV', icon: Radio },
+    { href: '/music', label: t.nav.music || 'Music', icon: Music2 },
     { href: '/subtitles', label: t.nav.subtitles, icon: Subtitles },
-    { href: '/requests', label: t.nav.requests, icon: Inbox },
     { href: '/news', label: t.nav.news, icon: Newspaper },
   ];
 
   const secondaryLinks = [
+    { href: '/requests', label: t.nav.requests, icon: Inbox },
     { href: '/games', label: t.nav.exclusive, icon: Gamepad2 },
     { href: '/shop', label: t.nav.shop, icon: ShoppingBag },
     { href: '/submit', label: t.nav.upload, icon: Upload },
@@ -257,7 +259,7 @@ export default function Navbar() {
         </div>
 
         {/* Global Search Bar (Tablet & Desktop) */}
-        <div className="hidden md:block flex-1 min-w-[140px] lg:max-w-[240px] xl:max-w-[280px] mx-1">
+        <div className="hidden md:block flex-1 min-w-[110px] lg:max-w-[140px] xl:max-w-[175px] 2xl:max-w-[220px] mx-1">
           <GlobalSearchInput
             inputId="global-search-desktop"
             placeholder={t.search.desktopPlaceholder}
@@ -285,7 +287,7 @@ export default function Navbar() {
             ) : (
               <Moon size={13} style={{ color: 'var(--gold2)' }} />
             )}
-            <span className="tracking-wide">{themeMeta.label}</span>
+            <span className="hidden 2xl:inline tracking-wide">{themeMeta.label}</span>
           </button>
 
           <LanguageSwitcher variant="compact" testIdPrefix="lang" />
