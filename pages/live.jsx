@@ -250,8 +250,8 @@ export default function LivePage() {
     setPlayerStatus('loading');
     const recommended = selectAutoPlayChannel(channels, {});
     setActiveChannelId((prev) => (prev === activeChannel?.id ? prev : recommended?.id || prev));
-    // Re-trigger probe
-    fetch('/api/live/status')
+    // Re-trigger open playlist sync & probe
+    fetch('/api/live/status?refresh=1')
       .then((r) => r.json())
       .then((d) => {
         if (Array.isArray(d?.channels)) setChannels(d.channels);

@@ -4,7 +4,7 @@ import {
   Send,
   MessageCircle,
   Camera,
-  Music2,
+  Video,
   Play,
   Globe,
   AtSign,
@@ -14,13 +14,14 @@ import {
 import { getSocialConfig, getAllSocialLinks } from '../lib/social-config';
 import { useDonate } from '../contexts/DonateContext';
 import { useLanguage } from '../contexts/LanguageContext';
+import PWAInstallButton from './PWAInstallButton';
 
 const GOLD = '#c9a84c';
 const SOCIAL_ICONS = {
   telegram: Send,
   whatsapp: MessageCircle,
   instagram: Camera,
-  tiktok: Music2,
+  tiktok: Video,
   youtube: Play,
   facebook: Globe,
   x: AtSign,
@@ -35,10 +36,10 @@ export default function Footer() {
 
   const footerLinks = [
     { href: '/', label: t.footer.links.explore },
+    { href: '/interpreters', label: t.footer.links.interpreters || 'Interpreters' },
     { href: '/live', label: t.nav.liveTv || 'Live TV' },
-    { href: '/music', label: t.footer.links.music || 'Music TV' },
     { href: '/finder', label: t.footer.links.finder },
-    { href: '/subtitles', label: 'Subtitles Studio' },
+    { href: '/subtitles', label: t.footer.links.subtitles || 'Subtitles Studio' },
     { href: '/requests', label: t.footer.links.requests },
     { href: '/collection', label: t.footer.links.watchlist },
     { href: '/earnings', label: t.footer.links.earnings },
@@ -172,16 +173,19 @@ export default function Footer() {
             </nav>
           </div>
 
-          <button
-            type="button"
-            onClick={() => openDonate({ defaultAmount: 1000 })}
-            data-testid="footer-donate-btn"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer transition-colors hover:underline whitespace-nowrap"
-            style={{ color: 'var(--gold2)' }}
-          >
-            <HeartHandshake size={14} />
-            <span>{tr('footer.supportButton', { merchant: config.merchantName })}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-4">
+            <PWAInstallButton variant="footer" allowGuideFallback />
+            <button
+              type="button"
+              onClick={() => openDonate({ defaultAmount: 1000 })}
+              data-testid="footer-donate-btn"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer transition-colors hover:underline whitespace-nowrap"
+              style={{ color: 'var(--gold2)' }}
+            >
+              <HeartHandshake size={14} />
+              <span>{tr('footer.supportButton', { merchant: config.merchantName })}</span>
+            </button>
+          </div>
         </div>
       </div>
     </footer>

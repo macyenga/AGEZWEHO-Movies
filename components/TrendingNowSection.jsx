@@ -136,10 +136,10 @@ export default function TrendingNowSection({ movies = [], limit = 5 }) {
             <motion.div
               key={movie.id}
               data-trending-card
-              initial={prefersReducedMotion ? false : { opacity: 0, x: 24 }}
+              initial={false}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.25), ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.35, delay: prefersReducedMotion ? 0 : Math.min(index * 0.05, 0.25), ease: [0.16, 1, 0.3, 1] }}
               onMouseEnter={() => setHoveredId(movie.id)}
               onMouseLeave={() => setHoveredId(null)}
               className="shrink-0 w-[250px] sm:w-[285px] snap-start"

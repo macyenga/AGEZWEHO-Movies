@@ -7,7 +7,7 @@ import AdBanner from '../components/ads/AdBanner';
 import FilterNav from '../components/FilterNav';
 import {
   ArrowLeft, Plus, Heart, Clock, Smartphone, Crown, HeartHandshake, Newspaper,
-  TrendingUp, User, Sparkles, Eye, BookOpen, Hash,
+  TrendingUp, User, Sparkles, Eye, BookOpen, Hash, RefreshCw,
 } from 'lucide-react';
 
 const CATEGORIES = [
@@ -36,14 +36,27 @@ function timeAgo(date) {
 export default function NewsPage() {
   const [news, setNews] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState('');
   const [tipItem, setTipItem] = useState(null);
 
+  const loadNews = async (forceRefresh = false) => {
+    if (forceRefresh) setRefreshing(true);
+    try {
+      const res = await fetch(forceRefresh ? '/api/news?refresh=1' : '/api/news');
+      if (!res.ok) throw new Error('Failed to load news');
+      const data = await res.json();
+      setNews(data.news || []);
+    } catch {
+      // keep existing items on transient failure
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
   useEffect(() => {
-    fetch('/api/news')
-      .then(res => res.ok ? res.json() : Promise.reject())
-      .then(data => { setNews(data.news || []); setLoading(false); })
-      .catch(() => setLoading(false));
+    loadNews(false);
   }, []);
 
   const handleLike = async (id) => {
@@ -118,24 +131,40 @@ export default function NewsPage() {
           </motion.div>
         )}
 
-        {/* Sticky category nav + publish */}
+        {/* Sticky category nav + refresh + publish */}
         <FilterNav
           accent="var(--blue)"
           active={filter}
           onSelect={(c) => setFilter(c === filter ? '' : c)}
           items={[{ id: '', label: 'All' }, ...CATEGORIES.map(c => ({ id: c, label: c }))]}
         >
-          <Link href="/news/submit">
-            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap"
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => loadNews(true)}
+              disabled={refreshing}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap"
               style={{
-                background: 'var(--blue-bg)',
-                border: '1px solid var(--blue-border)',
-                color: 'var(--blue)',
-              }}>
-              <Sparkles size={12} /> Publish Story
-            </motion.div>
-          </Link>
+                background: 'var(--bg-ghost)',
+                border: '1px solid var(--border)',
+                color: 'var(--text2)',
+              }}
+            >
+              <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} />
+              <span>{refreshing ? 'Updating...' : 'Refresh'}</span>
+            </button>
+            <Link href="/news/submit">
+              <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap"
+                style={{
+                  background: 'var(--blue-bg)',
+                  border: '1px solid var(--blue-border)',
+                  color: 'var(--blue)',
+                }}>
+                <Sparkles size={12} /> Publish Story
+              </motion.div>
+            </Link>
+          </div>
         </FilterNav>
         <div className="pt-4" />
 

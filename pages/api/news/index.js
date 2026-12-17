@@ -1,10 +1,18 @@
 import { supabaseAdmin } from '../../../lib/server/supabase-admin';
 import { getRequestUser } from '../../../lib/server/premium-access';
 import { sanitizeNewsSubmission } from '../../../lib/submission-security';
+import { ensureOpenSourcesSynced } from '../../../lib/server/open-sync';
 
 export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
+      const force = req.query.refresh === '1';
+      await ensureOpenSourcesSynced({
+        scope: 'news',
+        force,
+        maxWaitMs: 2500,
+      });
+
       const { data, error } = await supabaseAdmin
         .from('news')
         .select('*')

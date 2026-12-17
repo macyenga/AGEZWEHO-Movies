@@ -91,9 +91,9 @@ export default function Finder() {
   return (
     <div className="min-h-screen bg-deep">
       <SEOHead
-        title="Finder — Agasobanuye Rocky 2026, Sankara & Amakuru Search"
-        description="Search movies, games, news, shop and 15+ Kinyarwanda sites. Find agasobanuye rocky 2026, sankara, agent kim, mujyosi store, agasobanuye gashya 2026 netflix, amakuru agezweho, igihe amakuru mashya, amazina, M23 updates."
-        keywords="agasobanuye rocky 2026, agasobanuye sankara 2026, agasobanuye agent kim, agent kim reactivated, mujyosi store download, agasobanuye gashya 2026 netflix, agasobanuye by rocky kimomo, agasobanuye by sankara, agasobanuye by fey 2025, agasobanuye by junior giti, agasobanuye by yanga, agasobanuye live.com, amakuru agezweho, igihe amakuru, amazina agezweho, M23 Rwanda, kigali today, movie finder, Rwanda movies"
+        title="Agasobanuye Finder 2026 — Agasobanuye.rw"
+        description="Search Agasobanuye Store, Rocky Kirabiranya, Sankara 2026, Agent Kim, Junior Giti, Drishyam 3, and 15+ Rwanda movie directories on Agasobanuye.rw."
+        keywords="agasobanuye store, agasobanuye gashya 2026, agasobanuye by sankara, agasobanuye by rocky 2025, agasobanuye sankara 2026, agasobanuye gashya 2026 netflix, agasobanuye agent kim, junior giti agasobanuye, agahinde agasobanuye na rocky, film agasobanuye by rocky kirabiranya, agasobanuye by b the great 2026 trailer, drishyam 2, drishyam 3, movie finder"
         canonical="https://agasobanuye.rw/finder"
       />
       <CinematicBackground />
@@ -274,7 +274,9 @@ export default function Finder() {
                               <div className="flex-1 min-w-0">
                                 <p className="text-xs font-semibold truncate" style={{ color: 'var(--text)' }}>{cfg.label(item)}</p>
                                 <p className="text-[11px] truncate" style={{ color: 'var(--muted)' }}>
-                                  {item.category || item.author_name || item.seller_name || ''}
+                                  {[item.uploaded_by, item.genre || item.category || item.author_name || item.seller_name]
+                                    .filter(Boolean)
+                                    .join(' · ')}
                                 </p>
                               </div>
                               <ChevronRight size={14} style={{ color: 'var(--muted)' }} />

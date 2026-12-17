@@ -1,4 +1,6 @@
 // /pages/api/omdb/recommendations.js
+import { supabaseAdmin } from '../../../lib/server/supabase-admin';
+
 const OMDB_API_KEY = process.env.OMDB_API_KEY;
 
 // High-quality genre seed queries for OMDB search
@@ -223,10 +225,40 @@ export default async function handler(req, res) {
     }
   }
 
-  // Graceful fallback: Curated recommendations matching the user's recently viewed genres
+  // Recommend matching titles from the Agasobanuye catalog first
   const results = [];
   const seen = new Set();
 
+  try {
+    const { data: openMovies } = await supabaseAdmin
+      .from('movies')
+      .select('id, title, year, type, genre, rating, poster_url, overview, source')
+      .eq('status', 'approved')
+      .order('created_at', { ascending: false })
+      .limit(60);
+
+    if (Array.isArray(openMovies)) {
+      for (const genre of activeGenres) {
+        for (const item of openMovies) {
+          if (results.length >= maxResults) break;
+          const matchesGenre = String(item.genre || '').toLowerCase().includes(genre.toLowerCase());
+          const key = String(item.title || '').toLowerCase();
+          if (matchesGenre && key && !seen.has(key)) {
+            seen.add(key);
+            results.push({
+              ...item,
+              matchedGenre: genre,
+              source: item.source || 'open-catalog',
+            });
+          }
+        }
+      }
+    }
+  } catch {
+    // ignore open catalog error and use curated fallback
+  }
+
+  // Graceful fallback: Curated recommendations matching the user's recently viewed genres
   for (const genre of activeGenres) {
     const list = CURATED_GENRE_MOVIES[genre] || CURATED_GENRE_MOVIES['Action'] || [];
     for (const item of list) {
@@ -264,7 +296,7 @@ export default async function handler(req, res) {
   }
 
   return res.status(200).json({
-    source: 'catalog',
+    source: results.some((r) => r.source && r.source !== 'catalog') ? 'open-catalog' : 'catalog',
     genres: activeGenres,
     recommendations: results.slice(0, maxResults),
   });

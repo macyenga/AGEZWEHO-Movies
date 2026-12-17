@@ -11,6 +11,8 @@ import NewsletterSignup from '../components/NewsletterSignup';
 import RecommendedForYou from '../components/RecommendedForYou';
 import ComingSoonSection from '../components/ComingSoonSection';
 import TrendingNowSection from '../components/TrendingNowSection';
+import InterpretersSpotlightSection from '../components/InterpretersSpotlightSection';
+import TrendingSearches from '../components/TrendingSearches';
 import CategoryFilterBar from '../components/CategoryFilterBar';
 import MovieSearchFilter from '../components/MovieSearchFilter';
 import { MOVIE_CATEGORIES, filterMovies, getCategoryCounts, getMovieFilterYears } from '../lib/movie-filters';
@@ -673,6 +675,7 @@ function ShopRowCard({ item }) {
 export default function Home({ movies: initial, comingSoon }) {
   const { language, t, tr } = useLanguage();
   const [movies, setMovies] = useState(initial || []);
+  const [comingSoonItems, setComingSoonItems] = useState(comingSoon);
   const [query, setQuery] = useState('');
   const [genreFilter, setGenreFilter] = useState('');
   const [yearFilter, setYearFilter] = useState('All');
@@ -686,6 +689,19 @@ export default function Home({ movies: initial, comingSoon }) {
     if (!initial || initial.length === 0) {
       getMovies().then((d) => { setMovies(d); setLoading(false); }).catch(() => setLoading(false));
     }
+
+    fetch('/api/movies')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (Array.isArray(d?.movies) && d.movies.length > 0) {
+          setMovies(d.movies);
+          setLoading(false);
+        }
+        if (Array.isArray(d?.comingSoon) && d.comingSoon.length > 0) {
+          setComingSoonItems(d.comingSoon);
+        }
+      })
+      .catch(() => {});
 
     fetch('/api/news').then((r) => r.json()).then((d) => {
       const list = Array.isArray(d) ? d : d?.news;
@@ -777,9 +793,9 @@ export default function Home({ movies: initial, comingSoon }) {
   return (
     <>
       <SEOHead
-        title="Agasobanuye.rw — Agasobanuye Rocky 2026, Sankara, Agent Kim & Amakuru Mashya"
-        description="Agasobanuye.rw — Rwanda's #1 editorial home for Agasobanuye movies — Rocky 2026, Rocky Kimomo, Sankara 2026, Agent Kim, trailers, reviews, and Kinyarwanda subtitles."
-        keywords="agasobanuye rocky 2026, agasobanuye 2026, agasobanuye sankara 2026, agasobanuye gashya 2026 netflix, agasobanuye agent kim, agent kim reactivated, agasobanuye by rocky kimomo, agasobanuye by sankara, agasobanuye by fey 2025, agasobanuye by junior giti, mujyosi store download, agahinde agasobanuye na rocky, agasobanuye rocky new, amakuru agezweho, igihe amakuru mashya, amazina agezweho, M23 Rwanda, kigali today, Kinyarwanda movies, Rwanda movies"
+        title="Agasobanuye.rw — Gashya 2026, Rocky, Sankara & Store"
+        description="Watch Agasobanuye Store, Gashya 2026 Netflix, Rocky Kimomo, Sankara, Junior Giti, Drishyam 2 & 3, and Agent Kim with Kinyarwanda subtitles."
+        keywords="agasobanuye store, agasobanuye gashya 2026, agasobanuye by sankara, agasobanuye by rocky 2025, agasobanuye sankara 2026, agasobanuye gashya 2026 netflix, agasobanuye agent kim, agasobanuye by sankara 2026, junior giti agasobanuye, agahinde agasobanuye na rocky, film agasobanuye by rocky kirabiranya, agasobanuye gashya 2026 by rock, agasobanuye by b the great 2026 trailer, drishyam 2, drishyam 3, baahubali, agent kim reactivated, yabani, lupin, prison break, money heist, outer banks, jumong, the blood of youth"
         canonical="https://agasobanuye.rw"
         jsonLd={[
           {
@@ -787,7 +803,7 @@ export default function Home({ movies: initial, comingSoon }) {
             '@type': 'WebSite',
             name: 'Agasobanuye.rw',
             url: 'https://agasobanuye.rw',
-            description: "Rwanda's home for Agasobanuye movies and news — Rocky 2026, Sankara, Agent Kim, Gashya Netflix, Igihe Amakuru Mashya.",
+            description: "Rwanda's home for Agasobanuye Store, Gashya 2026 Netflix drops, Rocky Kimomo, Sankara HD, Junior Giti, Agent Kim, and B The Great.",
             inLanguage: 'rw-RW',
             potentialAction: {
               '@type': 'SearchAction',
@@ -797,24 +813,29 @@ export default function Home({ movies: initial, comingSoon }) {
           },
           {
             '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: 'Agasobanuye.rw — Rwanda Interpreters & 2026 Trending Catalog',
+            url: 'https://agasobanuye.rw',
+            inLanguage: 'rw-RW',
+          },
+          {
+            '@context': 'https://schema.org',
             '@type': 'ItemList',
-            name: 'Agasobanuye Movie Finder',
-            numberOfItems: 14,
+            name: 'Top Rwanda Agasobanuye Hubs & Searches',
+            numberOfItems: 12,
             itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Agasobanuye Rocky 2026', url: 'https://agasobanuye.rw/finder?q=agasobanuye%20rocky%202026' },
-              { '@type': 'ListItem', position: 2, name: 'Agasobanuye by Sankara', url: 'https://agasobanuye.rw/finder?q=agasobanuye%20by%20sankara' },
-              { '@type': 'ListItem', position: 3, name: 'Agasobanuye Gashya 2026 Netflix', url: 'https://agasobanuye.rw/finder?q=agasobanuye%20gashya%202026%20netflix' },
-              { '@type': 'ListItem', position: 4, name: 'Agasobanuye Agent Kim', url: 'https://agasobanuye.rw/finder?q=agasobanuye%20agent%20kim' },
-              { '@type': 'ListItem', position: 5, name: 'Agasobanuye by Rocky Kimomo', url: 'https://agasobanuye.rw/finder?q=agasobanuye%20by%20rocky%20kimomo' },
-              { '@type': 'ListItem', position: 6, name: 'Agasobanuye by Fey 2025', url: 'https://agasobanuye.rw/finder?q=agasobanuye%20by%20fey%202025' },
-              { '@type': 'ListItem', position: 7, name: 'Agasobanuye by Junior Giti', url: 'https://agasobanuye.rw/finder?q=agasobanuye%20by%20junior%20giti' },
-              { '@type': 'ListItem', position: 8, name: 'Agasobanuye by Yanga', url: 'https://agasobanuye.rw/finder?q=agasobanuye%20by%20yanga' },
-              { '@type': 'ListItem', position: 9, name: 'Agahinde Agasobanuye na Rocky', url: 'https://agasobanuye.rw/finder?q=agahinde%20agasobanuye%20na%20rocky' },
-              { '@type': 'ListItem', position: 10, name: 'Mujyosi Store Download', url: 'https://agasobanuye.rw/finder?q=mujyosi%20store%20download' },
-              { '@type': 'ListItem', position: 11, name: 'Amakuru Agezweho', url: 'https://agasobanuye.rw/news' },
-              { '@type': 'ListItem', position: 12, name: 'Igihe Amakuru Mashya', url: 'https://agasobanuye.rw/news' },
-              { '@type': 'ListItem', position: 13, name: 'Amazina Agezweho', url: 'https://agasobanuye.rw/news' },
-              { '@type': 'ListItem', position: 14, name: 'Kigali Today', url: 'https://agasobanuye.rw/news' },
+              { '@type': 'ListItem', position: 1, name: 'Rocky Kimomo (Rocky Kirabiranya)', url: 'https://agasobanuye.rw/interpreters/rocky-kimomo' },
+              { '@type': 'ListItem', position: 2, name: 'Sankara HD (Agasobanuye 2026)', url: 'https://agasobanuye.rw/interpreters/sankara' },
+              { '@type': 'ListItem', position: 3, name: 'Junior Giti Agasobanuye', url: 'https://agasobanuye.rw/interpreters/junior-giti' },
+              { '@type': 'ListItem', position: 4, name: 'Agent Kim Reactivated', url: 'https://agasobanuye.rw/interpreters/agent-kim' },
+              { '@type': 'ListItem', position: 5, name: 'B The Great 2026 Trailers & Wuxia', url: 'https://agasobanuye.rw/interpreters/b-the-great' },
+              { '@type': 'ListItem', position: 6, name: 'Agasobanuye Gashya 2026 & Store', url: 'https://agasobanuye.rw/interpreters/agasobanuye-gashya-2026' },
+              { '@type': 'ListItem', position: 7, name: 'Drishyam 2 & Drishyam 3', url: 'https://agasobanuye.rw/finder?q=drishyam' },
+              { '@type': 'ListItem', position: 8, name: 'Agahinde Agasobanuye na Rocky', url: 'https://agasobanuye.rw/finder?q=agahinde%20agasobanuye%20na%20rocky' },
+              { '@type': 'ListItem', position: 9, name: 'Baahubali: The Beginning', url: 'https://agasobanuye.rw/finder?q=baahubali' },
+              { '@type': 'ListItem', position: 10, name: 'Lupin Netflix Agasobanuye', url: 'https://agasobanuye.rw/finder?q=lupin' },
+              { '@type': 'ListItem', position: 11, name: 'Yabani Series', url: 'https://agasobanuye.rw/finder?q=yabani' },
+              { '@type': 'ListItem', position: 12, name: 'The Blood of Youth & Dashing Youth', url: 'https://agasobanuye.rw/finder?q=sword' },
             ],
           },
         ]}
@@ -832,7 +853,10 @@ export default function Home({ movies: initial, comingSoon }) {
         {/* 3. Architectural Ranked Trending Showcase */}
         <TrendingNowSection movies={movies} limit={8} />
 
-        {/* 4. Editorial Sticky Genre Rail */}
+        {/* 4. Top Rwanda Interpreters & 2026 Breakout Hubs */}
+        <InterpretersSpotlightSection movies={movies} />
+
+        {/* 5. Editorial Sticky Genre Rail */}
         <GenreNav active={genreFilter || 'All'} onSelect={handleGenreBrowse} />
 
         {/* 5. Main Film Catalog */}
@@ -1132,8 +1156,11 @@ export default function Home({ movies: initial, comingSoon }) {
           </div>
         </section>
 
+        {/* Rwanda Top & Breakout Searches */}
+        <TrendingSearches />
+
         {/* 7. Upcoming Premieres */}
-        <ComingSoonSection items={comingSoon || undefined} />
+        <ComingSoonSection items={comingSoonItems || undefined} />
 
         {/* 8. Latest Amakuru News */}
         {newsItems.length > 0 && (
@@ -1200,11 +1227,20 @@ export default function Home({ movies: initial, comingSoon }) {
 
 export async function getServerSideProps() {
   try {
+    const { ensureOpenSourcesSynced } = await import('../lib/server/open-sync');
+    await ensureOpenSourcesSynced({ scope: 'news', maxWaitMs: 1200 });
+
     const [movies, comingSoon] = await Promise.all([
       getMovies(),
       getComingSoonMovies(),
     ]);
-    return { props: { movies, comingSoon: comingSoon || null } };
+
+    return {
+      props: {
+        movies,
+        comingSoon: comingSoon && comingSoon.length > 0 ? comingSoon : null,
+      },
+    };
   } catch {
     return { props: { movies: [], comingSoon: null } };
   }

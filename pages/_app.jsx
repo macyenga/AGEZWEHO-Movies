@@ -5,6 +5,8 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import DonationFloat from '../components/DonationFloat';
 import ErrorBoundary from '../components/ErrorBoundary';
+import OfflineIndicator from '../components/OfflineIndicator';
+import { registerPwaServiceWorker } from '../hooks/usePWAInstall';
 import { AuthProvider } from '../contexts/AuthContext';
 import { DonateProvider } from '../contexts/DonateContext';
 import { LanguageProvider } from '../contexts/LanguageContext';
@@ -154,6 +156,10 @@ function useMovieCardRevealObserver(routeKey) {
 export default function App({ Component, pageProps, router }) {
   useMovieCardRevealObserver(router.asPath);
 
+  useEffect(() => {
+    registerPwaServiceWorker();
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
@@ -183,6 +189,7 @@ export default function App({ Component, pageProps, router }) {
                 </main>
                 <Footer />
                 <DonationFloat />
+                <OfflineIndicator />
               </TrailerProvider>
             </DonateProvider>
           </AuthProvider>

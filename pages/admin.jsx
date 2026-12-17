@@ -105,6 +105,7 @@ export default function Admin() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [syncingOpenSources, setSyncingOpenSources] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
   const [actionSuccess, setActionSuccess] = useState('');
@@ -255,6 +256,21 @@ export default function Admin() {
       notifyError(err.message);
     } finally {
       setRefreshing(false);
+    }
+  };
+
+  const handleSyncOpenSources = async () => {
+    setSyncingOpenSources(true);
+    try {
+      const result = await doAdminRequest('/api/sync/open-sources?force=1', 'POST', { force: true });
+      await refresh();
+      notifySuccess(
+        `Agasobanuye open helpers synced (${result?.counts?.newsAdded || 0} news stories, ${result?.counts?.subtitlesSynced || 0} subtitle tracks, ${result?.counts?.liveChannelsTotal || 0} live channels)`
+      );
+    } catch (err) {
+      notifyError(err.message);
+    } finally {
+      setSyncingOpenSources(false);
     }
   };
 
@@ -1132,6 +1148,15 @@ export default function Admin() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleSyncOpenSources}
+              disabled={syncingOpenSources || loading}
+              className="btn-ghost flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap"
+            >
+              <Rocket size={13} className={syncingOpenSources ? 'animate-pulse' : ''} />{' '}
+              {syncingOpenSources ? 'Syncing...' : 'Sync Open Sources'}
+            </button>
             <button
               type="button"
               onClick={refresh}

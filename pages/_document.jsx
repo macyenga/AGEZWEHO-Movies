@@ -15,10 +15,10 @@ export default function Document() {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  {/* Favicon */}
+  {/* Favicon & PWA Icons */}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="shortcut icon" href="/favicon.svg" />
-  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
 
   {/* Theme */}
@@ -33,11 +33,12 @@ export default function Document() {
   <meta name="revisit-after" content="3 days" />
   <meta name="rating" content="general" />
 
-  {/* Mobile */}
+  {/* Mobile / PWA */}
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Agasobanuye.rw" />
-  <meta name="application-name" content="Agasobanuye.rw" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Agasobanuye" />
+  <meta name="application-name" content="Agasobanuye" />
 
   {/* Google Verification & AdSense */}
   <meta name="google-site-verification" content="4R4CtipfBA-100wi1HYBeuWjzYxL5I_hYzQlkjIh9q0" />

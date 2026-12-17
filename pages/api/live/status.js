@@ -1,8 +1,11 @@
 import {
-  LIVE_CHANNELS,
   buildProxyStreamUrl,
   selectAutoPlayChannel,
 } from '../../../lib/live-channels';
+import {
+  ensureOpenSourcesSynced,
+  getSyncedLiveChannels,
+} from '../../../lib/server/open-sync';
 
 let cachedStatusPayload = null;
 let cachedAtMs = 0;
@@ -45,19 +48,27 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  const forceRefresh = req.query.refresh === '1';
   const now = Date.now();
-  if (cachedStatusPayload && now - cachedAtMs < STATUS_CACHE_TTL_MS) {
+  if (!forceRefresh && cachedStatusPayload && now - cachedAtMs < STATUS_CACHE_TTL_MS) {
     res.setHeader('Cache-Control', 'public, max-age=15');
     return res.status(200).json(cachedStatusPayload);
   }
 
-  const results = await Promise.all(LIVE_CHANNELS.map(probeChannel));
+  await ensureOpenSourcesSynced({
+    scope: 'live',
+    force: forceRefresh,
+    maxWaitMs: 2500,
+  });
+
+  const activeChannels = getSyncedLiveChannels();
+  const results = await Promise.all(activeChannels.map(probeChannel));
   const statusMap = {};
   for (const item of results) {
     statusMap[item.id] = item;
   }
 
-  const channels = LIVE_CHANNELS.map((ch) => ({
+  const channels = activeChannels.map((ch) => ({
     ...ch,
     proxyUrl: buildProxyStreamUrl(ch.url),
     online: Boolean(statusMap[ch.id]?.online),

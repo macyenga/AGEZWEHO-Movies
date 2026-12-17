@@ -1,5 +1,7 @@
 import { supabaseAdmin } from '../../../lib/server/supabase-admin';
 import { searchOfficialSubtitles } from '../../../lib/server/official-subtitles';
+import { ensureOpenSourcesSynced, getSyncedOfficialSubtitles } from '../../../lib/server/open-sync';
+import { cleanAgasobanuyeSearchTitle } from '../../../lib/open-sources';
 import { dedupeLatestSubtitlesByMovie } from '../../../lib/subtitles';
 
 const LATEST_SEED_TITLES = [
@@ -10,16 +12,6 @@ const LATEST_SEED_TITLES = [
   'Solo Leveling',
   'Squid Game',
 ];
-
-function cleanSearchTitle(rawTitle) {
-  return String(rawTitle || '')
-    .replace(/^Agasobanuye\s*:\s*/i, '')
-    .replace(/\b(Rocky|Sankara|Gashya|Junior Giti)\s*20\d{2}\b/gi, '')
-    .replace(/\s*[—–-]\s*(The Agent|Bloodline).*$/i, '')
-    .replace(/Season\s+\d+/gi, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -33,6 +25,10 @@ export default async function handler(req, res) {
   const latestMode = req.query.latest === '1' || (!rawQuery && !imdbId);
 
   try {
+    if (latestMode) {
+      await ensureOpenSourcesSynced({ scope: 'subtitles', maxWaitMs: 1800 });
+    }
+
     const { data: siteMovies } = await supabaseAdmin
       .from('movies')
       .select('id, title, year, type, language, poster_url, created_at')
@@ -45,7 +41,7 @@ export default async function handler(req, res) {
     const attachMatchedMovie = (subItem) => {
       const normalizedSubName = String(subItem.movieName || '').toLowerCase();
       const matched = catalog.find((m) => {
-        const cleanSite = cleanSearchTitle(m.title).toLowerCase();
+        const cleanSite = cleanAgasobanuyeSearchTitle(m.title).toLowerCase();
         return cleanSite && (normalizedSubName.includes(cleanSite) || cleanSite.includes(normalizedSubName));
       });
       return {
@@ -57,7 +53,7 @@ export default async function handler(req, res) {
     };
 
     if (!latestMode) {
-      const cleanQ = cleanSearchTitle(rawQuery) || rawQuery;
+      const cleanQ = cleanAgasobanuyeSearchTitle(rawQuery) || rawQuery;
       const items = await searchOfficialSubtitles({
         query: cleanQ,
         imdbId,
@@ -73,7 +69,7 @@ export default async function handler(req, res) {
         catalogQuickPicks: catalog.slice(0, 6).map((m) => ({
           id: m.id,
           title: m.title,
-          searchHint: cleanSearchTitle(m.title) || m.title,
+          searchHint: cleanAgasobanuyeSearchTitle(m.title) || m.title,
           year: m.year,
         })),
       });
@@ -82,7 +78,7 @@ export default async function handler(req, res) {
     // Latest official subtitles mode: query top recent catalog releases + trending international titles
     const candidateTitles = [];
     for (const m of catalog) {
-      const cleaned = cleanSearchTitle(m.title);
+      const cleaned = cleanAgasobanuyeSearchTitle(m.title);
       if (cleaned && cleaned.length >= 3 && !candidateTitles.includes(cleaned)) {
         candidateTitles.push(cleaned);
       }
@@ -100,8 +96,9 @@ export default async function handler(req, res) {
       )
     );
 
-    const combined = [];
-    const seenIds = new Set();
+    const cachedSynced = getSyncedOfficialSubtitles();
+    const combined = [...cachedSynced];
+    const seenIds = new Set(cachedSynced.map((item) => item?.id).filter(Boolean));
     for (const batch of batches) {
       if (batch.status !== 'fulfilled') continue;
       for (const item of batch.value) {
@@ -127,7 +124,7 @@ export default async function handler(req, res) {
       catalogQuickPicks: catalog.slice(0, 6).map((m) => ({
         id: m.id,
         title: m.title,
-        searchHint: cleanSearchTitle(m.title) || m.title,
+        searchHint: cleanAgasobanuyeSearchTitle(m.title) || m.title,
         year: m.year,
       })),
     });

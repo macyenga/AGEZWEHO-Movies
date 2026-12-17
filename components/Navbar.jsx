@@ -24,9 +24,9 @@ import {
   Wallet,
   Subtitles,
   Radio,
-  Music2,
   Sun,
   Moon,
+  Mic2,
 } from 'lucide-react';
 import { useCollection } from '../hooks/useCollection';
 import { useAuth } from '../contexts/AuthContext';
@@ -35,6 +35,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 import GlobalSearchInput from './GlobalSearchInput';
 import LanguageSwitcher from './LanguageSwitcher';
+import PWAInstallButton from './PWAInstallButton';
 import { getUserContactSummary } from '../lib/auth-helpers';
 
 export default function Navbar() {
@@ -53,12 +54,12 @@ export default function Navbar() {
   const primaryLinks = [
     { href: '/', label: t.nav.explore, icon: Home },
     { href: '/live', label: t.nav.liveTv || 'Live TV', icon: Radio },
-    { href: '/music', label: t.nav.music || 'Music', icon: Music2 },
     { href: '/subtitles', label: t.nav.subtitles, icon: Subtitles },
     { href: '/news', label: t.nav.news, icon: Newspaper },
   ];
 
   const secondaryLinks = [
+    { href: '/interpreters', label: t.nav.interpreters || 'Interpreters', icon: Mic2 },
     { href: '/requests', label: t.nav.requests, icon: Inbox },
     { href: '/games', label: t.nav.exclusive, icon: Gamepad2 },
     { href: '/shop', label: t.nav.shop, icon: ShoppingBag },
@@ -292,6 +293,8 @@ export default function Navbar() {
 
           <LanguageSwitcher variant="compact" testIdPrefix="lang" />
 
+          <PWAInstallButton variant="navbar" />
+
           <motion.button
             type="button"
             onClick={() => openDonate()}
@@ -512,6 +515,7 @@ export default function Navbar() {
                   </Link>
                 );
               })}
+              <PWAInstallButton variant="drawer" allowGuideFallback />
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.97 }}
