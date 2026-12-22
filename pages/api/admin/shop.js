@@ -34,7 +34,7 @@ export default async function handler(req, res) {
         currency: 'RWF',
         category: 'Electronics',
         seller_name: 'Agasobanuye.rw Store',
-        seller_whatsapp: '+250789690247',
+        seller_whatsapp: '',
         ...payload,
         title: String(payload.title).trim(),
         status: payload.status || 'active',

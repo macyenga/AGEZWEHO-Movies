@@ -421,7 +421,7 @@ export function ShopForm({ initial = null, onSave, onCancel, loading }) {
     currency: initial?.currency || 'RWF',
     category: initial?.category || 'Gaming',
     seller_name: initial?.seller_name || 'Agasobanuye.rw Store',
-    seller_whatsapp: initial?.seller_whatsapp || '+250789690247',
+    seller_whatsapp: initial?.seller_whatsapp || '',
     image_url: initial?.image_url || '',
     status: initial?.status || 'active',
     description: initial?.description || '',

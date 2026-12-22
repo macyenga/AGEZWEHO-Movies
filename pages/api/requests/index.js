@@ -5,9 +5,13 @@ import {
   attachMatchedMoviesToRequests,
   findDuplicatePendingRequest,
 } from '../../../lib/requests-helpers';
+import {
+  attachPendingUploadStatusToRequests,
+  computeRequestStats,
+} from '../../../lib/request-fulfillment';
 
 export async function loadLiveRequests() {
-  const [{ data: reqRows, error: reqError }, { data: movieRows }] = await Promise.all([
+  const [{ data: reqRows, error: reqError }, { data: movieRows }, { data: pendingRows }] = await Promise.all([
     supabaseAdmin
       .from('requests')
       .select('*')
@@ -18,22 +22,21 @@ export async function loadLiveRequests() {
       .from('movies')
       .select('id, title')
       .eq('status', 'approved'),
+    supabaseAdmin
+      .from('movies')
+      .select('id, title')
+      .eq('status', 'pending'),
   ]);
 
   if (reqError) throw reqError;
 
-  const requests = attachMatchedMoviesToRequests(reqRows || [], movieRows || []);
-  const pendingCount = requests.filter((r) => !r.fulfilled).length;
-  const fulfilledCount = requests.filter((r) => r.fulfilled).length;
-  const totalVotes = requests.reduce((sum, r) => sum + (Number(r.votes) || 0), 0);
+  const matched = attachMatchedMoviesToRequests(reqRows || [], movieRows || []);
+  const requests = attachPendingUploadStatusToRequests(matched, pendingRows || []);
+  const stats = computeRequestStats(requests);
 
   return {
     requests,
-    stats: {
-      pendingCount,
-      fulfilledCount,
-      totalVotes,
-    },
+    stats,
     updatedAt: new Date().toISOString(),
   };
 }

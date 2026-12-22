@@ -1,21 +1,41 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import SEOHead from '../components/SEOHead';
 import CinematicBackground from '../components/CinematicBackground';
+import TonightsPickModal from '../components/TonightsPickModal';
 import { useCollection } from '../hooks/useCollection';
-import { Heart, Trash2, Film, ArrowRight, Star, BookOpen, Cloud, LogIn } from 'lucide-react';
+import { Heart, Trash2, Film, ArrowRight, Star, BookOpen, Cloud, LogIn, Search, Shuffle, X } from 'lucide-react';
 import { MovieGridSkeleton } from '../components/MovieSkeleton';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAuth } from '../contexts/AuthContext';
 import { getMediaTypeLabel } from '../lib/i18n';
 import { getUserContactSummary } from '../lib/auth-helpers';
 
+const TYPE_FILTERS = ['All', 'Movie', 'Series', 'Anime'];
+
 export default function Collection() {
   const { language, t } = useLanguage();
   const { user } = useAuth();
   const { collection, removeFromCollection, clearCollection, loaded, syncing, syncedToProfile } = useCollection();
   const [confirmClear, setConfirmClear] = useState(false);
+  const [pickOpen, setPickOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [typeFilter, setTypeFilter] = useState('All');
+
+  const isRw = language === 'rw';
+  const filteredCollection = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return collection.filter((movie) => {
+      const matchesType = typeFilter === 'All' || (movie.type || 'Movie') === typeFilter;
+      const matchesQuery =
+        !q ||
+        String(movie.title || '').toLowerCase().includes(q) ||
+        String(movie.genre || '').toLowerCase().includes(q) ||
+        String(movie.uploaded_by || '').toLowerCase().includes(q);
+      return matchesType && matchesQuery;
+    });
+  }, [collection, searchQuery, typeFilter]);
 
   return (
     <div className="min-h-screen bg-deep">
@@ -60,15 +80,31 @@ export default function Collection() {
             </div>
 
             {collection.length > 0 && (
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => setConfirmClear(true)}
-                className="btn-danger flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
-              >
-                <Trash2 size={12} /> {t.pages.collection.clearAll}
-              </motion.button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPickOpen(true)}
+                  data-testid="watchlist-pick-btn"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors hover:bg-[var(--bg-ghost-hover)]"
+                  style={{
+                    background: 'var(--bg-ghost)',
+                    border: '1px solid var(--border)',
+                    color: 'var(--text)',
+                  }}
+                >
+                  <Shuffle size={12} style={{ color: 'var(--gold)' }} />
+                  <span>{isRw ? 'Hitirwamo' : 'Pick from Watchlist'}</span>
+                </button>
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => setConfirmClear(true)}
+                  className="btn-danger flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Trash2 size={12} /> {t.pages.collection.clearAll}
+                </motion.button>
+              </div>
             )}
           </div>
 
@@ -218,11 +254,92 @@ export default function Collection() {
           </motion.div>
         )}
 
+        {/* Filter toolbar (shown when user has > 1 saved title) */}
+        {loaded && collection.length > 1 && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div
+              className="flex items-center gap-2 px-3 py-2 rounded-xl flex-1 sm:max-w-xs"
+              style={{ background: 'var(--bg-input)', border: '1px solid var(--border)' }}
+            >
+              <Search size={14} style={{ color: 'var(--muted)' }} className="shrink-0" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={isRw ? 'Shaka mu bubiko...' : 'Filter watchlist...'}
+                aria-label={isRw ? 'Shaka mu bubiko' : 'Filter watchlist'}
+                className="w-full min-w-0 bg-transparent outline-none text-xs [&::-webkit-search-cancel-button]:hidden"
+                style={{ color: 'var(--text)' }}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear filter"
+                  className="cursor-pointer shrink-0"
+                  style={{ color: 'var(--muted)' }}
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {TYPE_FILTERS.map((typeKey) => {
+                const active = typeFilter === typeKey;
+                return (
+                  <button
+                    key={typeKey}
+                    type="button"
+                    onClick={() => setTypeFilter(typeKey)}
+                    aria-pressed={active}
+                    className="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                    style={{
+                      background: active ? 'var(--accent-bg)' : 'var(--bg-ghost)',
+                      border: active ? '1px solid var(--accent-border)' : '1px solid var(--border)',
+                      color: active ? 'var(--gold2)' : 'var(--text2)',
+                    }}
+                  >
+                    {typeKey === 'All' ? (isRw ? 'Zose' : 'All') : getMediaTypeLabel(typeKey, language)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Filtered empty state */}
+        {loaded && collection.length > 0 && filteredCollection.length === 0 && (
+          <div
+            className="text-center py-12 px-6 rounded-2xl mb-6 space-y-3"
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
+          >
+            <p className="text-sm" style={{ color: 'var(--muted)' }}>
+              {isRw ? 'Nta filime ihuye n\'ibyo ushakisha.' : 'No saved titles match that filter.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setTypeFilter('All');
+              }}
+              className="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+              style={{
+                background: 'var(--accent-bg)',
+                border: '1px solid var(--accent-border)',
+                color: 'var(--gold2)',
+              }}
+            >
+              {isRw ? 'Garura Zose' : 'Reset Filters'}
+            </button>
+          </div>
+        )}
+
         {/* Collection grid */}
-        {loaded && collection.length > 0 && (
+        {loaded && filteredCollection.length > 0 && (
           <motion.div layout className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             <AnimatePresence>
-              {collection.map((movie, i) => (
+              {filteredCollection.map((movie, i) => (
                 <motion.div
                   key={movie.id}
                   initial={{ opacity: 0, scale: 0.94 }}
@@ -329,6 +446,13 @@ export default function Collection() {
           </motion.div>
         )}
       </div>
+
+      <TonightsPickModal
+        open={pickOpen}
+        onClose={() => setPickOpen(false)}
+        movies={collection}
+        heading={isRw ? 'Hitirwamo mu Bubiko Bwawe' : 'Pick from Your Watchlist'}
+      />
     </div>
   );
 }

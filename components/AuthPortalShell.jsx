@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import CinematicBackground from './CinematicBackground';
 import { useAuth } from '../contexts/AuthContext';
+import { useCommunityGate } from '../contexts/CommunityGateContext';
 import {
   AUTH_COUNTRY_CODES,
   applyDialCodeToPhone,
@@ -38,6 +39,7 @@ const SIGNUP_METHODS = [
 
 export default function AuthPortalShell({ initialMode = 'login' }) {
   const { user, loading: authLoading, login, signup, isAdmin } = useAuth();
+  const { openGroupJoin } = useCommunityGate();
   const router = useRouter();
 
   const redirectPath =
@@ -174,7 +176,7 @@ export default function AuthPortalShell({ initialMode = 'login' }) {
     };
 
     if (showPhone && !payload.phone) {
-      setError('Enter your phone number (e.g. 0789690247 or +1 415...).');
+      setError('Enter your phone number (e.g. 0788123456 or +1 415...).');
       return;
     }
     if (showPhone && phoneCheck && !phoneCheck.valid) {
@@ -328,16 +330,23 @@ export default function AuthPortalShell({ initialMode = 'login' }) {
 
               <div className="flex items-center justify-between text-xs text-slate-300">
                 <span>Need direct support abroad or locally?</span>
-                <a
-                  href={SOCIAL_DEFAULTS.telegramDirectUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-semibold hover:underline whitespace-nowrap"
+                <button
+                  type="button"
+                  data-testid="auth-aside-telegram"
+                  onClick={() =>
+                    openGroupJoin({
+                      id: 'telegram',
+                      name: 'Telegram Group',
+                      href: SOCIAL_DEFAULTS.telegramUrl,
+                      platform: 'telegram',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 font-semibold hover:underline whitespace-nowrap cursor-pointer bg-transparent border-0 p-0"
                   style={{ color: '#f5d061' }}
                 >
                   <Send size={12} />
-                  <span className="tabular-nums">Telegram +250 789 690 247</span>
-                </a>
+                  <span>Join Telegram · MoMo {SOCIAL_DEFAULTS.momoCode}</span>
+                </button>
               </div>
             </div>
           </motion.aside>
@@ -546,7 +555,7 @@ export default function AuthPortalShell({ initialMode = 'login' }) {
                             </span>
                           </>
                         ) : (
-                          <span>Enter full phone digits (e.g. 0789690247) or email</span>
+                          <span>Enter full phone digits (e.g. 0788123456) or email</span>
                         )
                       ) : (
                         <span>Supports Rwanda 078/073/072 numbers, global codes, or email</span>
@@ -563,15 +572,22 @@ export default function AuthPortalShell({ initialMode = 'login' }) {
                       >
                         Password
                       </label>
-                      <a
-                        href={SOCIAL_DEFAULTS.telegramDirectUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs font-medium hover:underline"
+                      <button
+                        type="button"
+                        data-testid="auth-forgot-telegram"
+                        onClick={() =>
+                          openGroupJoin({
+                            id: 'telegram',
+                            name: 'Telegram Group',
+                            href: SOCIAL_DEFAULTS.telegramUrl,
+                            platform: 'telegram',
+                          })
+                        }
+                        className="text-xs font-medium hover:underline cursor-pointer bg-transparent border-0 p-0"
                         style={{ color: 'var(--gold2)' }}
                       >
                         Forgot password?
-                      </a>
+                      </button>
                     </div>
 
                     <div className="relative">
@@ -925,16 +941,23 @@ export default function AuthPortalShell({ initialMode = 'login' }) {
                 </button>
               </span>
 
-              <a
-                href={SOCIAL_DEFAULTS.telegramDirectUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:underline whitespace-nowrap"
+              <button
+                type="button"
+                data-testid="auth-footer-telegram"
+                onClick={() =>
+                  openGroupJoin({
+                    id: 'telegram',
+                    name: 'Telegram Group',
+                    href: SOCIAL_DEFAULTS.telegramUrl,
+                    platform: 'telegram',
+                  })
+                }
+                className="inline-flex items-center gap-1 hover:underline whitespace-nowrap cursor-pointer bg-transparent border-0 p-0"
                 style={{ color: 'var(--text2)' }}
               >
                 <Send size={11} />
-                <span>Support: +250 789 690 247</span>
-              </a>
+                <span>Support: Telegram Group</span>
+              </button>
             </div>
           </motion.section>
         </div>

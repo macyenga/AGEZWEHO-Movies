@@ -24,6 +24,7 @@ import {
 } from '../lib/paypack-client';
 import { ABROAD_TRANSFER_APPS, getSocialConfig } from '../lib/social-config';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useCommunityGate } from '../contexts/CommunityGateContext';
 import MomoPayManualPanel from './MomoPayManualPanel';
 
 export default function UnifiedPaymentFlow({
@@ -51,6 +52,7 @@ export default function UnifiedPaymentFlow({
   resetTrigger = null,
 }) {
   const { t, tr } = useLanguage();
+  const { openGroupJoin } = useCommunityGate();
 
   // Unified tabs: 'manual' (MoMo Pay 156833 & QR) | 'paypack' (Auto Push via Paypack) | 'abroad' (Diaspora & Direct Chat)
   const [paymentMethod, setPaymentMethod] = useState('manual');
@@ -344,13 +346,13 @@ export default function UnifiedPaymentFlow({
               <span className="font-semibold" style={{ color: 'var(--gold2)' }}>{merchantName}</span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span style={{ color: 'var(--muted)' }}>Phone / Telegram</span>
+              <span style={{ color: 'var(--muted)' }}>MoMo Pay Code</span>
               <div className="flex items-center gap-2">
-                <span className="font-mono font-bold tabular-nums" style={{ color: 'var(--blue)' }}>{socialCfg.telegramPhone}</span>
+                <span className="font-mono font-bold tabular-nums" style={{ color: 'var(--gold2)' }}>{socialCfg.momoCode}</span>
                 <button
                   type="button"
                   onClick={() => {
-                    navigator.clipboard?.writeText(socialCfg.telegramPhone);
+                    navigator.clipboard?.writeText(socialCfg.momoCode);
                     setCopiedPhone(true);
                     setTimeout(() => setCopiedPhone(false), 2000);
                   }}
@@ -361,38 +363,56 @@ export default function UnifiedPaymentFlow({
                 </button>
               </div>
             </div>
+            <div className="flex items-center justify-between gap-2">
+              <span style={{ color: 'var(--muted)' }}>USSD</span>
+              <span className="font-mono tabular-nums" style={{ color: 'var(--text)' }}>{socialCfg.momoUssd}</span>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <a
-              href={socialCfg.telegramDirectUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+          <div className={`grid grid-cols-1 ${socialCfg.whatsappUrl ? 'sm:grid-cols-2' : ''} gap-2.5`}>
+            <button
+              type="button"
+              onClick={() =>
+                openGroupJoin({
+                  id: 'telegram',
+                  name: 'Telegram',
+                  href: socialCfg.telegramUrl,
+                  platform: 'telegram',
+                })
+              }
               data-testid="abroad-telegram-direct-link"
-              className="py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 no-underline transition-opacity hover:opacity-90"
+              className="py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-opacity hover:opacity-90"
               style={{
                 background: 'linear-gradient(135deg, #229ED9, #1d4ed8)',
                 color: '#ffffff',
               }}
             >
               <Send size={14} />
-              <span>Telegram: {socialCfg.telegramPhone}</span>
-            </a>
+              <span>Join Telegram Group</span>
+            </button>
 
-            <a
-              href={resolvedWhatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid="abroad-whatsapp-direct-link"
-              className="py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 no-underline transition-opacity hover:opacity-90"
-              style={{
-                background: 'linear-gradient(135deg, #25D366, #128C7E)',
-                color: '#ffffff',
-              }}
-            >
-              <MessageCircle size={14} />
-              <span>WhatsApp: {socialCfg.whatsappPhoneDisplay}</span>
-            </a>
+            {socialCfg.whatsappUrl && (
+              <button
+                type="button"
+                onClick={() =>
+                  openGroupJoin({
+                    id: 'whatsapp',
+                    name: 'WhatsApp',
+                    href: socialCfg.whatsappUrl,
+                    platform: 'whatsapp',
+                  })
+                }
+                data-testid="abroad-whatsapp-direct-link"
+                className="py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-opacity hover:opacity-90"
+                style={{
+                  background: 'linear-gradient(135deg, #25D366, #128C7E)',
+                  color: '#ffffff',
+                }}
+              >
+                <MessageCircle size={14} />
+                <span>Join WhatsApp Group</span>
+              </button>
+            )}
           </div>
 
           <div

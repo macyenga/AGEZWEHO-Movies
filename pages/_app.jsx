@@ -12,6 +12,7 @@ import { DonateProvider } from '../contexts/DonateContext';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import { TrailerProvider } from '../contexts/TrailerContext';
+import { CommunityGateProvider } from '../contexts/CommunityGateContext';
 import {
   MOVIE_CARD_SELECTOR,
   REVEAL_PENDING_CLASS,
@@ -166,31 +167,33 @@ export default function App({ Component, pageProps, router }) {
         <LanguageProvider>
           <AuthProvider>
             <DonateProvider>
-              <TrailerProvider>
-                <a href="#main-content" className="skip-link">
-                  Skip to main content
-                </a>
-                <Navbar />
-                <main id="main-content" tabIndex={-1} className="outline-none">
-                  <ErrorBoundary>
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={router.route}
-                        variants={pageVariants}
-                        initial="initial"
-                        animate="animate"
-                        exit="exit"
-                        className="page-wrapper pt-12 md:pt-0"
-                      >
-                        <Component {...pageProps} />
-                      </motion.div>
-                    </AnimatePresence>
-                  </ErrorBoundary>
-                </main>
-                <Footer />
-                <DonationFloat />
-                <OfflineIndicator />
-              </TrailerProvider>
+              <CommunityGateProvider>
+                <TrailerProvider>
+                  <a href="#main-content" className="skip-link">
+                    Skip to main content
+                  </a>
+                  <Navbar />
+                  <main id="main-content" tabIndex={-1} className="outline-none">
+                    <ErrorBoundary>
+                      <AnimatePresence mode="wait">
+                        <motion.div
+                          key={router.route}
+                          variants={pageVariants}
+                          initial="initial"
+                          animate="animate"
+                          exit="exit"
+                          className="page-wrapper pt-12 md:pt-0"
+                        >
+                          <Component {...pageProps} />
+                        </motion.div>
+                      </AnimatePresence>
+                    </ErrorBoundary>
+                  </main>
+                  <Footer />
+                  <DonationFloat />
+                  <OfflineIndicator />
+                </TrailerProvider>
+              </CommunityGateProvider>
             </DonateProvider>
           </AuthProvider>
         </LanguageProvider>

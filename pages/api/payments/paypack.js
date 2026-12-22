@@ -90,7 +90,7 @@ export default async function handler(req, res) {
   const normalizedPhone = toPaypackPhone(phone);
   if (!isValidRwandaPhone(normalizedPhone)) {
     return res.status(400).json({
-      error: 'Please enter a valid Rwandan MTN or Airtel number (e.g. 0789690247 or 0738392120)',
+      error: 'Please enter a valid Rwandan MTN or Airtel number (e.g. 0788123456 or 0738392120)',
     });
   }
 

@@ -18,7 +18,9 @@ import {
   Globe,
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useCommunityGate } from '../contexts/CommunityGateContext';
 import { getDirectContactChannels, getSocialConfig } from '../lib/social-config';
+import { isGroupChatLink } from '../lib/community-gate';
 
 const EMPTY = { name: '', email: '', subject: '', message: '' };
 
@@ -28,16 +30,15 @@ const CONTACT_JSON_LD = {
   name: 'Contact Agasobanuye.rw',
   url: 'https://agasobanuye.rw/contact',
   description:
-    'Contact Agasobanuye.rw directly on Telegram (+250789690247), WhatsApp (+250789690247), email, or via message form — open for Rwanda viewers and abroad supporters.',
+    'Contact Agasobanuye.rw via our Telegram community group, email, or message form — and support via MTN MoMo Pay code 156833.',
   mainEntity: {
     '@type': 'Organization',
     name: 'Agasobanuye.rw',
     url: 'https://agasobanuye.rw',
     contactPoint: {
       '@type': 'ContactPoint',
-      telephone: '+250789690247',
       contactType: 'customer support',
-      url: 'https://t.me/+250789690247',
+      url: 'https://t.me/+n3etNnm3RxI5NGZl',
       email: 'macyenga@gmail.com',
       areaServed: 'Worldwide',
       availableLanguage: ['Kinyarwanda', 'English', 'French', 'Swahili'],
@@ -47,6 +48,7 @@ const CONTACT_JSON_LD = {
 
 export default function Contact() {
   const { t } = useLanguage();
+  const { openGroupJoin } = useCommunityGate();
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -93,9 +95,9 @@ export default function Contact() {
   return (
     <div className="min-h-screen bg-deep">
       <SEOHead
-        title="Contact Us — Telegram (+250789690247), WhatsApp & Abroad Support"
-        description="Talk directly with Agasobanuye.rw on Telegram (+250789690247), WhatsApp, or email. Support for Rwanda viewers and abroad diaspora fans."
-        keywords="contact Agasobanuye.rw, Telegram +250789690247, WhatsApp Agasobanuye, diaspora Rwanda cinema support"
+        title="Contact Us — Community Group, Email & MoMo Pay 156833"
+        description="Connect with Agasobanuye.rw via our community Telegram group or email. Support hosting and releases via MTN MoMo Pay code 156833."
+        keywords="contact Agasobanuye.rw, MoMo Pay 156833, Telegram Agasobanuye, diaspora Rwanda cinema support"
         canonical="https://agasobanuye.rw/contact"
         jsonLd={CONTACT_JSON_LD}
       />
@@ -134,7 +136,7 @@ export default function Contact() {
           <div className="divider-gold w-20" />
         </motion.div>
 
-        {/* Direct Communication Channels (Telegram +250789690247, WhatsApp, Email) */}
+        {/* Direct Communication Channels (Telegram Group, MoMo Pay 156833, Email) */}
         <section
           aria-label="Direct communication channels"
           data-testid="direct-talk-channels"
@@ -149,14 +151,14 @@ export default function Contact() {
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-[0.14em] flex items-center gap-1.5" style={{ color: 'var(--gold2)' }}>
                 <Globe size={12} />
-                <span>Talk Directly With Us (Rwanda &amp; Abroad)</span>
+                <span>Community &amp; Support (Rwanda &amp; Abroad)</span>
               </div>
               <p className="text-xs mt-1" style={{ color: 'var(--text2)' }}>
-                Need help supporting from abroad, requesting a subtitle/movie, or activating your Private Vault pass? Message us directly on Telegram{' '}
-                <strong className="tabular-nums" style={{ color: 'var(--text)' }}>
-                  {socialCfg.telegramPhone}
-                </strong>
-                .
+                Need help supporting from abroad, requesting a subtitle/movie, or activating your Private Vault pass? Email us or join our community group — support uses MTN MoMo Pay code{' '}
+                <strong className="tabular-nums" style={{ color: 'var(--gold2)' }}>
+                  {socialCfg.momoCode}
+                </strong>{' '}
+                ({socialCfg.momoMerchantName}).
               </p>
             </div>
             <Link
@@ -195,24 +197,45 @@ export default function Contact() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <a
-                    href={ch.href}
-                    target={ch.href.startsWith('mailto:') ? undefined : '_blank'}
-                    rel={ch.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-                    data-testid={`contact-channel-${ch.id}`}
-                    className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold"
-                  >
-                    <span>Open Chat</span>
-                    <ExternalLink size={11} />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(ch.copyValue, ch.id)}
-                    className="btn-ghost px-2.5 py-2 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer"
-                    aria-label={`Copy ${ch.name}`}
-                  >
-                    {copiedId === ch.id ? <Check size={12} style={{ color: 'var(--green)' }} /> : <Copy size={12} />}
-                  </button>
+                  {isGroupChatLink(ch) ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openGroupJoin({
+                          id: ch.id.includes('whatsapp') ? 'whatsapp' : 'telegram',
+                          name: ch.name,
+                          href: ch.href,
+                          platform: ch.id.includes('whatsapp') ? 'whatsapp' : 'telegram',
+                        })
+                      }
+                      data-testid={`contact-channel-${ch.id}`}
+                      className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+                    >
+                      <span>Join Group</span>
+                      <ExternalLink size={11} />
+                    </button>
+                  ) : (
+                    <a
+                      href={ch.href}
+                      target={ch.href.startsWith('mailto:') || ch.href.startsWith('tel:') ? undefined : '_blank'}
+                      rel={ch.href.startsWith('mailto:') || ch.href.startsWith('tel:') ? undefined : 'noopener noreferrer'}
+                      data-testid={`contact-channel-${ch.id}`}
+                      className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold"
+                    >
+                      <span>{ch.id === 'momo-pay' ? `Dial ${ch.handle}` : 'Open'}</span>
+                      <ExternalLink size={11} />
+                    </a>
+                  )}
+                  {!isGroupChatLink(ch) && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(ch.copyValue, ch.id)}
+                      className="btn-ghost px-2.5 py-2 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer"
+                      aria-label={`Copy ${ch.name}`}
+                    >
+                      {copiedId === ch.id ? <Check size={12} style={{ color: 'var(--green)' }} /> : <Copy size={12} />}
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -234,7 +257,7 @@ export default function Contact() {
                 Message Sent!
               </h3>
               <p className="text-xs mb-5" style={{ color: 'var(--text2)' }}>
-                We&apos;ll get back to you soon. For faster replies, reach us on Telegram {socialCfg.telegramPhone}.
+                We&apos;ll get back to you soon. You can also reach us by email at {socialCfg.contactEmail}.
               </p>
               <button
                 type="button"

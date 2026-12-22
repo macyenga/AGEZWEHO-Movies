@@ -1,5 +1,28 @@
 import { supabaseAdmin } from '../../../lib/server/supabase-admin';
 import { requireAdmin } from '../../../lib/server/admin-auth';
+import { normalizeTitleKey } from '../../../lib/requests-helpers';
+
+async function autoFulfillMatchingRequests(titles = []) {
+  const keys = new Set((titles || []).map((t) => normalizeTitleKey(t)).filter(Boolean));
+  if (keys.size === 0) return;
+  try {
+    const { data: openReqs } = await supabaseAdmin
+      .from('requests')
+      .select('id, title, fulfilled')
+      .eq('fulfilled', false);
+    const matchingIds = (openReqs || [])
+      .filter((r) => keys.has(normalizeTitleKey(r.title)))
+      .map((r) => r.id);
+    if (matchingIds.length > 0) {
+      await supabaseAdmin
+        .from('requests')
+        .update({ fulfilled: true })
+        .in('id', matchingIds);
+    }
+  } catch {
+    // Never block movie approval if request sync fails
+  }
+}
 
 const ALLOWED_FIELDS = [
   'title',
@@ -39,11 +62,15 @@ export default async function handler(req, res) {
       const ids = body.ids.filter(Boolean);
       if (body.bulkAction === 'approve' || body.bulkAction === 'reject') {
         const nextStatus = body.bulkAction === 'approve' ? 'approved' : 'rejected';
-        const { error } = await supabaseAdmin
+        const { data: updatedRows, error } = await supabaseAdmin
           .from('movies')
           .update({ status: nextStatus })
-          .in('id', ids);
+          .in('id', ids)
+          .select('id, title');
         if (error) return res.status(500).json({ error: error.message });
+        if (nextStatus === 'approved') {
+          await autoFulfillMatchingRequests((updatedRows || []).map((m) => m.title));
+        }
         return res.status(200).json({ success: true, count: ids.length, status: nextStatus });
       }
       if (body.bulkAction === 'delete') {
@@ -66,6 +93,9 @@ export default async function handler(req, res) {
       .single();
 
     if (error) return res.status(500).json({ error: error.message });
+    if (data?.status === 'approved' && data?.title) {
+      await autoFulfillMatchingRequests([data.title]);
+    }
     return res.status(201).json({ movie: data });
   }
 
@@ -86,6 +116,9 @@ export default async function handler(req, res) {
       .single();
 
     if (error) return res.status(500).json({ error: error.message });
+    if (data?.status === 'approved' && data?.title) {
+      await autoFulfillMatchingRequests([data.title]);
+    }
     return res.status(200).json({ movie: data });
   }
 

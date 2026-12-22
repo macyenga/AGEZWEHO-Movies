@@ -7,6 +7,7 @@ import CinematicBackground from '../components/CinematicBackground';
 import AddMovieForm from '../components/AddMovieForm';
 import AdminOverview from '../components/admin/AdminOverview';
 import AdminAnalyticsPanel from '../components/admin/AdminAnalyticsPanel';
+import AdminInterpretersPanel from '../components/admin/AdminInterpretersPanel';
 import {
   ComingSoonForm,
   GameForm,
@@ -29,11 +30,12 @@ import {
   filterAdminContacts,
   buildTransactionsCsv,
 } from '../lib/admin-helpers';
+import { slugifyInterpreterName } from '../lib/interpreters';
 import {
   Shield, Film, Wallet, Mail, Users, Heart, CalendarClock,
   CheckCircle2, XCircle, Loader2, Trash2, Plus, UserPlus, Edit3, List, ArrowLeft,
   Package, BarChart3, DollarSign, Search, RotateCcw, Crown, Newspaper, ShoppingBag,
-  LayoutDashboard, Star, Rocket, Download, RefreshCw, ExternalLink, X, AlertCircle, Eye,
+  LayoutDashboard, Star, Rocket, Download, RefreshCw, ExternalLink, X, AlertCircle, Eye, Mic2,
 } from 'lucide-react';
 
 const TAB_GROUPS = [
@@ -49,6 +51,7 @@ const TAB_GROUPS = [
     items: [
       { id: 'movies', label: 'Pending Uploads', icon: Film },
       { id: 'all-movies', label: 'All Agasobanuye', icon: List },
+      { id: 'interpreters', label: 'Interpreters', icon: Mic2 },
       { id: 'coming-soon', label: 'Coming Soon', icon: CalendarClock },
       { id: 'premium', label: 'Games & Premium', icon: Package },
       { id: 'requests', label: 'Movie Requests', icon: Heart },
@@ -1070,6 +1073,20 @@ export default function Admin() {
     }
   };
 
+  const handleRenameInterpreter = async ({ fromNames, toName }) => {
+    try {
+      const result = await doAdminRequest('/api/admin/interpreters', 'POST', {
+        action: 'rename',
+        fromNames,
+        toName,
+      });
+      await refresh();
+      notifySuccess(`Merged ${result.updatedCount || 0} title(s) into "${result.toName}"`);
+    } catch (err) {
+      notifyError(err.message);
+    }
+  };
+
   const getTabBadge = (tabId) => {
     if (tabId === 'movies' && summary.pendingMovies > 0) return { count: summary.pendingMovies, bg: '#ef4444', fg: '#fff' };
     if (tabId === 'payouts' && summary.pendingPayoutsCount > 0) return { count: summary.pendingPayoutsCount, bg: '#f59e0b', fg: '#000' };
@@ -1305,6 +1322,23 @@ export default function Admin() {
                 />
               )}
 
+              {/* INTERPRETERS & FAME LEADERBOARD */}
+              {tab === 'interpreters' && (
+                <AdminInterpretersPanel
+                  allMovies={data?.allMovies || []}
+                  pendingMovies={data?.pendingMovies || []}
+                  movieDonations={data?.movieDonations || {}}
+                  onInspectMovies={(name) => {
+                    setMovieSearch(name);
+                    setMovieStatusFilter('all');
+                    setEditingMovie(null);
+                    setTab('all-movies');
+                  }}
+                  onOpenPending={() => setTab('movies')}
+                  onRenameInterpreter={handleRenameInterpreter}
+                />
+              )}
+
               {/* PENDING UPLOADS (BULK + PER-ITEM MODERATION) */}
               {tab === 'movies' && (
                 <div className="space-y-4">
@@ -1373,7 +1407,22 @@ export default function Admin() {
                             <div className="text-sm font-medium truncate" style={{ color: 'var(--text)' }}>{m.title}</div>
                             <div className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>
                               {m.type || 'Movie'} · {m.year || '—'} · {m.language || 'Kinyarwanda'}
-                              {m.uploaded_by ? ` · by ${m.uploaded_by}` : ''}
+                              {m.uploaded_by ? (
+                                <>
+                                  {' · by '}
+                                  {slugifyInterpreterName(m.uploaded_by) ? (
+                                    <Link
+                                      href={`/interpreters/${slugifyInterpreterName(m.uploaded_by)}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="hover:underline font-medium"
+                                      style={{ color: 'var(--gold2)' }}
+                                    >
+                                      {m.uploaded_by}
+                                    </Link>
+                                  ) : m.uploaded_by}
+                                </>
+                              ) : null}
                               {m.uploader_momo_number ? ` · MoMo ${m.uploader_momo_number}` : ''}
                             </div>
                           </div>
@@ -1525,7 +1574,24 @@ export default function Admin() {
                                   <span>{m.genre || 'Action'}</span>
                                   <span>·</span>
                                   <span className="inline-flex items-center gap-1 tabular-nums"><Eye size={11} /> {(m.views || 0).toLocaleString()}</span>
-                                  {m.uploaded_by && <><span>·</span><span>by {m.uploaded_by}</span></>}
+                                  {m.uploaded_by && (
+                                    <>
+                                      <span>·</span>
+                                      {slugifyInterpreterName(m.uploaded_by) ? (
+                                        <Link
+                                          href={`/interpreters/${slugifyInterpreterName(m.uploaded_by)}`}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="hover:underline font-medium"
+                                          style={{ color: 'var(--gold2)' }}
+                                        >
+                                          by {m.uploaded_by}
+                                        </Link>
+                                      ) : (
+                                        <span>by {m.uploaded_by}</span>
+                                      )}
+                                    </>
+                                  )}
                                 </div>
                               </div>
                               <div className="flex flex-wrap items-center gap-2 shrink-0">

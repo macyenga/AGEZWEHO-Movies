@@ -19,11 +19,13 @@ import {
 } from 'lucide-react';
 import SupportUs from '../components/SupportUs';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useCommunityGate } from '../contexts/CommunityGateContext';
 import {
   ABROAD_TRANSFER_APPS,
   getSocialConfig,
   getDirectContactChannels,
 } from '../lib/social-config';
+import { isGroupChatLink } from '../lib/community-gate';
 
 const SITE_URL = 'https://agasobanuye.rw';
 const SHARE_TEXT = "🎬 Agasobanuye.rw — Rwanda's home for Agasobanuye movies, Live TV & Multi-Language Subtitles!";
@@ -53,6 +55,7 @@ const SHARE_PLATFORMS = [
 
 export default function Support() {
   const { t } = useLanguage();
+  const { openGroupJoin } = useCommunityGate();
   const [stats, setStats] = useState(null);
   const [copiedId, setCopiedId] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
@@ -88,8 +91,8 @@ export default function Support() {
     <div className="min-h-screen bg-deep">
       <SEOHead
         title="Support Agasobanuye.rw — Rwanda & Abroad"
-        description="Support Agasobanuye.rw from Rwanda (MTN MoMo / Airtel / Paypack) or abroad (Remitly, WorldRemit, Sendwave) and talk directly with us on Telegram +250789690247."
-        keywords="support Agasobanuye, donate Rwanda movies, diaspora Rwanda support, Telegram +250789690247, MoMo Pay 156833"
+        description="Support Agasobanuye.rw from Rwanda (MTN MoMo Pay 156833 / Paypack) or abroad (Remitly, WorldRemit, Sendwave) and join our community group."
+        keywords="support Agasobanuye, donate Rwanda movies, diaspora Rwanda support, MoMo Pay 156833"
         canonical="https://agasobanuye.rw/support"
       />
       <CinematicBackground />
@@ -207,11 +210,11 @@ export default function Support() {
               </h2>
               <p className="text-xs leading-relaxed mt-0.5" style={{ color: 'var(--text2)' }}>
                 Living in USA, Europe, UK, Canada, or across Africa? Send via{' '}
-                <strong style={{ color: 'var(--text)' }}>{ABROAD_TRANSFER_APPS.join(', ')}</strong> to MTN MoMo Rwanda{' '}
+                <strong style={{ color: 'var(--text)' }}>{ABROAD_TRANSFER_APPS.join(', ')}</strong> using MTN MoMo Pay code{' '}
                 <strong className="tabular-nums" style={{ color: 'var(--gold2)' }}>
-                  {socialCfg.telegramPhone}
+                  {socialCfg.momoCode}
                 </strong>{' '}
-                (Iradukunda Didier), or talk directly with us on Telegram before/after sending.
+                ({socialCfg.momoMerchantName}), or reach us by email at {socialCfg.contactEmail} before joining our community group.
               </p>
             </div>
           </div>
@@ -243,24 +246,45 @@ export default function Support() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <a
-                    href={ch.href}
-                    target={ch.href.startsWith('mailto:') ? undefined : '_blank'}
-                    rel={ch.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-                    data-testid={`support-channel-${ch.id}`}
-                    className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold"
-                  >
-                    <span>Talk Now</span>
-                    <ExternalLink size={11} />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(ch.copyValue, ch.id)}
-                    className="btn-ghost px-2.5 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
-                    aria-label={`Copy ${ch.name}`}
-                  >
-                    {copiedId === ch.id ? <Check size={12} style={{ color: 'var(--green)' }} /> : <Copy size={12} />}
-                  </button>
+                  {isGroupChatLink(ch) ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openGroupJoin({
+                          id: ch.id.includes('whatsapp') ? 'whatsapp' : 'telegram',
+                          name: ch.name,
+                          href: ch.href,
+                          platform: ch.id.includes('whatsapp') ? 'whatsapp' : 'telegram',
+                        })
+                      }
+                      data-testid={`support-channel-${ch.id}`}
+                      className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+                    >
+                      <span>Join Group</span>
+                      <ExternalLink size={11} />
+                    </button>
+                  ) : (
+                    <a
+                      href={ch.href}
+                      target={ch.href.startsWith('mailto:') || ch.href.startsWith('tel:') ? undefined : '_blank'}
+                      rel={ch.href.startsWith('mailto:') || ch.href.startsWith('tel:') ? undefined : 'noopener noreferrer'}
+                      data-testid={`support-channel-${ch.id}`}
+                      className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold"
+                    >
+                      <span>{ch.id === 'momo-pay' ? `Dial ${ch.handle}` : 'Open'}</span>
+                      <ExternalLink size={11} />
+                    </a>
+                  )}
+                  {!isGroupChatLink(ch) && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(ch.copyValue, ch.id)}
+                      className="btn-ghost px-2.5 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
+                      aria-label={`Copy ${ch.name}`}
+                    >
+                      {copiedId === ch.id ? <Check size={12} style={{ color: 'var(--green)' }} /> : <Copy size={12} />}
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

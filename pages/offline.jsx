@@ -9,7 +9,7 @@ export default function OfflinePage() {
       <SEOHead
         title="Offline Mode — Agasobanuye.rw"
         description="You are currently offline. Reconnect to stream and browse the latest Agasobanuye movies."
-        noindex
+        noIndex
       />
       <CinematicBackground />
 

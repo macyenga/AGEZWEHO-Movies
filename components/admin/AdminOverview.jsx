@@ -3,10 +3,11 @@ import Link from 'next/link';
 import {
   Film, CalendarClock, Gamepad2, Heart, Newspaper, ShoppingBag,
   Wallet, Crown, Mail, Users, ArrowRight, CheckCircle2, Plus, BarChart3,
-  Star, ExternalLink, DollarSign, AlertTriangle, Tv2,
+  Star, ExternalLink, DollarSign, AlertTriangle, Tv2, Mic2,
   Monitor, LayoutGrid, Clock, Subtitles, ShieldCheck, Globe,
 } from 'lucide-react';
 import { buildModerationQueue } from '../../lib/admin-helpers';
+import { buildInterpreterDirectory, computeInterpreterDirectoryStats } from '../../lib/interpreters';
 import { calculateMovieViewBonus } from '../../lib/uploader-earnings';
 import { normalizeSubtitles } from '../../lib/media-preview';
 import {
@@ -42,6 +43,11 @@ export default function AdminOverview({
   const pendingMovies = data?.pendingMovies || [];
   const allGames = data?.allGames || [];
   const payouts = data?.payouts || [];
+
+  const interpreterStats = useMemo(() => {
+    const dir = buildInterpreterDirectory(allMovies, { includeCollectionHubs: false });
+    return computeInterpreterDirectoryStats(dir);
+  }, [allMovies]);
 
   const previewItems = useMemo(() => {
     if (previewFilter === 'pending') {
@@ -199,6 +205,15 @@ export default function AdminOverview({
       meta: `${summary.pendingMovies} pending · ${summary.featuredMovies} featured`,
       actionLabel: 'Add Movie',
       createType: 'movie',
+    },
+    {
+      id: 'interpreters',
+      label: 'Interpreters & Fame',
+      icon: Mic2,
+      metric: `${interpreterStats.totalInterpreters} creators`,
+      meta: `${interpreterStats.communityCount} community · ${interpreterStats.totalViews.toLocaleString()} views`,
+      actionLabel: null,
+      createType: null,
     },
     {
       id: 'coming-soon',

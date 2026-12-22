@@ -12,8 +12,10 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { getSocialConfig, getAllSocialLinks } from '../lib/social-config';
+import { isGroupChatLink } from '../lib/community-gate';
 import { useDonate } from '../contexts/DonateContext';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useCommunityGate } from '../contexts/CommunityGateContext';
 import PWAInstallButton from './PWAInstallButton';
 
 const GOLD = '#c9a84c';
@@ -29,6 +31,7 @@ const SOCIAL_ICONS = {
 
 export default function Footer() {
   const { openDonate } = useDonate();
+  const { openGroupJoin } = useCommunityGate();
   const { t, tr } = useLanguage();
   const config = getSocialConfig();
   const socialLinks = getAllSocialLinks();
@@ -36,15 +39,16 @@ export default function Footer() {
 
   const footerLinks = [
     { href: '/', label: t.footer.links.explore },
+    { href: '/submit', label: t.nav.upload || 'Upload Movie' },
     { href: '/interpreters', label: t.footer.links.interpreters || 'Interpreters' },
-    { href: '/live', label: t.nav.liveTv || 'Live TV' },
-    { href: '/finder', label: t.footer.links.finder },
-    { href: '/subtitles', label: t.footer.links.subtitles || 'Subtitles Studio' },
     { href: '/requests', label: t.footer.links.requests },
-    { href: '/collection', label: t.footer.links.watchlist },
+    { href: '/subtitles', label: t.footer.links.subtitles || 'Subtitles Studio' },
     { href: '/earnings', label: t.footer.links.earnings },
+    { href: '/collection', label: t.footer.links.watchlist },
+    { href: '/finder', label: t.footer.links.finder },
     { href: '/support', label: t.footer.links.support },
     { href: '/contact', label: t.footer.links.contact },
+    { href: '/live', label: t.nav.liveTv || 'Live TV' },
   ];
 
   return (
@@ -122,6 +126,35 @@ export default function Footer() {
             >
               {socialLinks.map((social) => {
                 const Icon = SOCIAL_ICONS[social.id] || MessageCircle;
+                if (isGroupChatLink(social)) {
+                  return (
+                    <button
+                      key={social.id}
+                      type="button"
+                      onClick={() =>
+                        openGroupJoin({
+                          id: social.id,
+                          name: social.name,
+                          href: social.href,
+                          platform: social.id,
+                        })
+                      }
+                      data-testid={`footer-social-${social.id}`}
+                      aria-label={social.ariaLabel}
+                      title={social.ariaLabel}
+                      className="min-h-[44px] px-3.5 py-2 rounded-xl inline-flex items-center gap-2 text-xs font-medium whitespace-nowrap cursor-pointer transition-transform hover:-translate-y-0.5"
+                      style={{
+                        background: 'var(--bg-card)',
+                        border: `1px solid ${social.borderColor}`,
+                        color: 'var(--text)',
+                      }}
+                    >
+                      <Icon size={16} style={{ color: social.accentColor }} aria-hidden="true" />
+                      <span>{social.name}</span>
+                      <ArrowUpRight size={12} style={{ color: 'var(--muted)' }} aria-hidden="true" />
+                    </button>
+                  );
+                }
                 return (
                   <a
                     key={social.id}

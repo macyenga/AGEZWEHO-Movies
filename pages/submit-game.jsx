@@ -199,10 +199,18 @@ export default function SubmitGame() {
       <CinematicBackground />
 
       <div className="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 pt-20 pb-24">
-        <div className="mb-6">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
           <Link href="/games" className="inline-flex items-center gap-1.5 text-xs hover:opacity-80 transition-opacity" style={{ color: 'var(--muted)' }}>
             <ArrowLeft size={13} /> Back to Private Vault
           </Link>
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <Link href="/submit" className="font-medium hover:underline" style={{ color: 'var(--gold2)' }}>
+              Upload Movie
+            </Link>
+            <Link href="/submit#upload-guide" className="font-medium hover:underline" style={{ color: 'var(--text2)' }}>
+              Full Upload Guide
+            </Link>
+          </div>
         </div>
 
         <div className="mb-8">

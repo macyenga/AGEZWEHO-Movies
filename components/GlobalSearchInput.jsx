@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { Search, X, Film, Tv, Star, ArrowRight, Loader2, Inbox } from 'lucide-react';
 import { searchTitles } from '../lib/movie-filters';
+import { shouldFocusGlobalSearch } from '../lib/watch-experience';
 import { useLanguage } from '../contexts/LanguageContext';
 
 export default function GlobalSearchInput({
@@ -10,6 +11,7 @@ export default function GlobalSearchInput({
   placeholder,
   inputId = 'global-search-input',
   onNavigate = null,
+  enableGlobalShortcut = false,
 }) {
   const router = useRouter();
   const { t, tr } = useLanguage();
@@ -41,6 +43,21 @@ export default function GlobalSearchInput({
     setOpen(false);
     setActiveIndex(-1);
   }, [router.asPath]);
+
+  // Global Cmd/Ctrl+K or '/' shortcut to focus desktop search
+  useEffect(() => {
+    if (!enableGlobalShortcut || typeof window === 'undefined') return undefined;
+    const handleGlobalShortcut = (e) => {
+      if (!shouldFocusGlobalSearch(e)) return;
+      const el = inputRef.current;
+      if (!el || el.offsetParent === null) return;
+      e.preventDefault();
+      el.focus();
+      el.select?.();
+    };
+    window.addEventListener('keydown', handleGlobalShortcut);
+    return () => window.removeEventListener('keydown', handleGlobalShortcut);
+  }, [enableGlobalShortcut]);
 
   // Debounced live title search against /api/search
   useEffect(() => {

@@ -449,19 +449,21 @@ export default function MomoPayManualPanel({
                 <span style={{ color: 'var(--muted)' }}>{mt.merchantNameLabel}</span>
                 <strong className="font-semibold truncate" style={{ color: 'var(--text)' }}>{merchantName}</strong>
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span style={{ color: 'var(--muted)' }}>{mt.supportLineLabel}</span>
-                <button
-                  type="button"
-                  onClick={() => handleCopy('phone', supportPhone)}
-                  className="inline-flex items-center gap-1.5 font-semibold cursor-pointer tabular-nums whitespace-nowrap hover:underline"
-                  style={{ color: 'var(--gold2)' }}
-                  title={mt.copyPhone}
-                >
-                  <span>{formattedSupportPhone}</span>
-                  {copiedKey === 'phone' ? <Check size={11} style={{ color: 'var(--green)' }} /> : <Copy size={11} className="opacity-75" />}
-                </button>
-              </div>
+              {supportPhone && (
+                <div className="flex items-center justify-between gap-2">
+                  <span style={{ color: 'var(--muted)' }}>{mt.supportLineLabel}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('phone', supportPhone)}
+                    className="inline-flex items-center gap-1.5 font-semibold cursor-pointer tabular-nums whitespace-nowrap hover:underline"
+                    style={{ color: 'var(--gold2)' }}
+                    title={mt.copyPhone}
+                  >
+                    <span>{formattedSupportPhone}</span>
+                    {copiedKey === 'phone' ? <Check size={11} style={{ color: 'var(--green)' }} /> : <Copy size={11} className="opacity-75" />}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

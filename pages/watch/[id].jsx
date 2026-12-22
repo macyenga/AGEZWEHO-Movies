@@ -1,10 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
   Bookmark,
   Check,
-  Copy,
   Download,
   ExternalLink,
   Film,
@@ -25,7 +24,10 @@ import WatchProgressBar from '../../components/WatchProgressBar';
 import { getMovieById, getMovies } from '../../lib/supabase';
 import { collectPlayableSources, normalizeSubtitles } from '../../lib/media-preview';
 import { buildMovieSeoMetadata, resolveSiteBaseUrl } from '../../lib/movie-seo';
+import { rankUpNextMovies } from '../../lib/watch-experience';
+import { slugifyInterpreterName } from '../../lib/interpreters';
 import { useCollection } from '../../hooks/useCollection';
+import { useWatchHistory } from '../../hooks/useWatchHistory';
 import { useDonate } from '../../contexts/DonateContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -34,6 +36,7 @@ const GOLD_LIGHT = 'var(--gold2)';
 
 export default function WatchMoviePage({ movie, upNext = [], siteUrl }) {
   const { toggleWatchlist, isInWatchlist } = useCollection();
+  const { recordWatched } = useWatchHistory();
   const { openDonate } = useDonate();
   const { t } = useLanguage();
 
@@ -41,6 +44,11 @@ export default function WatchMoviePage({ movie, upNext = [], siteUrl }) {
   const [selectedSubtitleId, setSelectedSubtitleId] = useState(null);
   const [showOfficialSubFinder, setShowOfficialSubFinder] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+
+  useEffect(() => {
+    if (!movie?.id) return;
+    recordWatched(movie);
+  }, [movie, recordWatched]);
 
   const playableSources = useMemo(() => collectPlayableSources(movie), [movie]);
   const subtitleTracks = useMemo(
@@ -290,6 +298,15 @@ export default function WatchMoviePage({ movie, upNext = [], siteUrl }) {
               <p className="text-xs leading-relaxed" style={{ color: 'var(--text2)' }}>
                 Enjoyed watching {movie.title}? Support the creator and keep Agasobanuye.rw streaming free.
               </p>
+              {movie.uploaded_by && slugifyInterpreterName(movie.uploaded_by) && (
+                <Link
+                  href={`/interpreters/${slugifyInterpreterName(movie.uploaded_by)}`}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold hover:underline"
+                  style={{ color: GOLD_LIGHT }}
+                >
+                  <span>View {movie.uploaded_by}&apos;s profile →</span>
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => openDonate({ movieId: movie.id, defaultAmount: 1000 })}
@@ -348,13 +365,18 @@ export default function WatchMoviePage({ movie, upNext = [], siteUrl }) {
                       <Play size={11} fill="#f5d061" style={{ color: '#f5d061' }} />
                     </div>
                   </div>
-                  <div className="p-2.5">
+                  <div className="p-2.5 space-y-0.5">
                     <h3 className="text-xs font-semibold line-clamp-1" style={{ color: 'var(--text)' }}>
                       {item.title}
                     </h3>
-                    <p className="text-[11px] mt-0.5 tabular-nums" style={{ color: 'var(--muted)' }}>
+                    <p className="text-[11px] truncate tabular-nums" style={{ color: 'var(--muted)' }}>
                       {item.year || 'Movie'}{item.genre ? ` · ${item.genre.split(',')[0]}` : ''}
                     </p>
+                    {item.upNextReason && (
+                      <p className="text-[11px] truncate" style={{ color: GOLD_LIGHT }}>
+                        {item.upNextReason}
+                      </p>
+                    )}
                   </div>
                 </Link>
               ))}
@@ -373,9 +395,7 @@ export async function getServerSideProps({ params }) {
       getMovies().catch(() => []),
     ]);
     if (!movie) return { notFound: true };
-    const upNext = (Array.isArray(allMovies) ? allMovies : [])
-      .filter((m) => m.id !== movie.id)
-      .slice(0, 6);
+    const upNext = rankUpNextMovies(movie, allMovies, { limit: 6 });
     return { props: { movie, upNext, siteUrl: resolveSiteBaseUrl() } };
   } catch {
     return { notFound: true };

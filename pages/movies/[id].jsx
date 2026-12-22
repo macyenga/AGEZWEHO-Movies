@@ -25,6 +25,7 @@ import { buildMovieSeoMetadata, resolveSiteBaseUrl } from '../../lib/movie-seo';
 import MovieFaqSection from '../../components/MovieFaqSection';
 import WatchProgressBar from '../../components/WatchProgressBar';
 import { useTheme } from '../../contexts/ThemeContext';
+import { slugifyInterpreterName } from '../../lib/interpreters';
 import {
   ArrowLeft, Star, Download, ExternalLink, Film, User, Tv2,
   Share2, Copy, Check, Play, Bookmark, HeartHandshake, Wallet,
@@ -298,20 +299,35 @@ export default function MovieDetail({ movie, siteUrl }) {
                 className="p-4 rounded-2xl space-y-3"
                 style={{ background: 'var(--bg-card)', border: '1px solid var(--accent-border)', boxShadow: 'var(--shadow-card)' }}
               >
-                <div className="flex items-center gap-3">
-                  <div
-                    className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-                    style={{ background: 'var(--accent-bg)', border: '1px solid var(--accent-border)' }}
-                  >
-                    <User size={15} style={{ color: GOLD_LIGHT }} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[11px]" style={{ color: 'var(--muted)' }}>Uploaded & Translated By</div>
-                    <div className="text-sm font-semibold truncate" style={{ color: GOLD_LIGHT }}>
-                      {movie.uploaded_by}
+                {(() => {
+                  const uploaderSlug = slugifyInterpreterName(movie.uploaded_by);
+                  const inner = (
+                    <div className="flex items-center gap-3 group">
+                      <div
+                        className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                        style={{ background: 'var(--accent-bg)', border: '1px solid var(--accent-border)' }}
+                      >
+                        <User size={15} style={{ color: GOLD_LIGHT }} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[11px]" style={{ color: 'var(--muted)' }}>Uploaded & Translated By</div>
+                        <div className="text-sm font-semibold truncate group-hover:underline" style={{ color: GOLD_LIGHT }}>
+                          {movie.uploaded_by}
+                        </div>
+                      </div>
+                      {uploaderSlug && (
+                        <span className="text-[10px] font-semibold shrink-0" style={{ color: 'var(--muted)' }}>
+                          Profile →
+                        </span>
+                      )}
                     </div>
-                  </div>
-                </div>
+                  );
+                  return uploaderSlug ? (
+                    <Link href={`/interpreters/${uploaderSlug}`} className="block" data-testid="movie-uploader-profile-link">
+                      {inner}
+                    </Link>
+                  ) : inner;
+                })()}
 
                 {totalCreatorEarnings > 0 && (
                   <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs tabular-nums">

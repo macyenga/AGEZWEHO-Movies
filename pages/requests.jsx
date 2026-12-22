@@ -8,8 +8,14 @@ import {
   REQUEST_TYPES,
   REQUEST_SOURCES,
   validateRequestPayload,
-  filterRequests,
 } from '../lib/requests-helpers';
+import {
+  buildFulfillUploadUrl,
+  buildRequestShareUrl,
+  getRequestFundingProgress,
+  filterRequestsAdvanced,
+  computeRequestStats,
+} from '../lib/request-fulfillment';
 import CinematicBackground from '../components/CinematicBackground';
 import AdBanner from '../components/ads/AdBanner';
 import SearchBar from '../components/SearchBar';
@@ -35,6 +41,11 @@ import {
   BookOpen,
   ArrowUpRight,
   X,
+  Upload,
+  Share2,
+  Check,
+  Wallet,
+  Clock,
 } from 'lucide-react';
 
 function MediaTypeIcon({ type, size = 12 }) {
@@ -52,6 +63,10 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
   const [requests, setRequests] = useState(initial || []);
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('open');
+  const [demandFilter, setDemandFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('wanted');
+  const [copiedId, setCopiedId] = useState('');
   const [form, setForm] = useState({
     title: '',
     type: 'Movie',
@@ -97,11 +112,13 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
     }
   }, []);
 
-  // Pre-fill title when linked from /movies/[id] or ?title=
+  // Pre-fill title or filter query when linked from /movies/[id], ?title=, or shared ?q=
   useEffect(() => {
     if (!router.isReady) return;
     const rawTitle = typeof router.query.title === 'string' ? router.query.title.trim() : '';
     const rawType = typeof router.query.type === 'string' ? router.query.type.trim() : '';
+    const rawQ = typeof router.query.q === 'string' ? router.query.q.trim() : '';
+    if (rawQ) setQuery(rawQ);
     if (rawTitle && queryTitleAppliedRef.current !== rawTitle) {
       queryTitleAppliedRef.current = rawTitle;
       setForm((prev) => ({
@@ -110,7 +127,7 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
         type: REQUEST_TYPES.includes(rawType) ? rawType : prev.type,
       }));
     }
-  }, [router.isReady, router.query.title, router.query.type]);
+  }, [router.isReady, router.query.title, router.query.type, router.query.q]);
 
   // Initial sync + live background polling + Supabase Realtime when active
   useEffect(() => {
@@ -140,13 +157,31 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
     };
   }, [fetchLiveBoard]);
 
-  const filtered = filterRequests(requests, { query, typeFilter });
+  const filtered = filterRequestsAdvanced(requests, {
+    query,
+    typeFilter,
+    statusFilter: 'all',
+    demandFilter,
+    sortBy,
+  });
   const pending = filtered.filter((r) => !r.fulfilled);
   const fulfilled = filtered.filter((r) => r.fulfilled);
+  const visiblePending = statusFilter === 'fulfilled' ? [] : pending;
+  const visibleFulfilled = statusFilter === 'open' ? [] : fulfilled;
 
-  const totalPending = requests.filter((r) => !r.fulfilled).length;
-  const totalFulfilled = requests.filter((r) => r.fulfilled).length;
-  const totalVotes = requests.reduce((s, r) => s + (Number(r.votes) || 0), 0);
+  const boardStats = computeRequestStats(requests);
+  const totalPending = boardStats.pendingCount;
+  const totalFulfilled = boardStats.fulfilledCount;
+  const totalVotes = boardStats.totalVotes;
+  const totalBoostedRwf = boardStats.totalBoostedRwf;
+
+  const handleShareRequest = (req) => {
+    if (typeof window === 'undefined') return;
+    const shareUrl = buildRequestShareUrl(req, window.location.origin);
+    navigator.clipboard?.writeText(shareUrl);
+    setCopiedId(req.id);
+    setTimeout(() => setCopiedId(''), 2000);
+  };
 
   const focusExistingRequest = (requestId) => {
     const match = requests.find((r) => r.id === requestId);
@@ -314,7 +349,7 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
 
         {/* Live summary metrics */}
         <div
-          className="grid grid-cols-3 gap-2.5 mb-6 p-3 rounded-xl"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4 p-3 rounded-xl"
           style={{
             background: 'var(--bg-card)',
             border: '1px solid var(--border)',
@@ -333,7 +368,7 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
             </div>
           </div>
           <div
-            className="flex items-center gap-2.5 px-2 py-1 border-l"
+            className="flex items-center gap-2.5 px-2 py-1 sm:border-l"
             style={{ borderColor: 'var(--border)' }}
           >
             <CheckCircle2 size={14} style={{ color: 'var(--green)' }} />
@@ -347,7 +382,7 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
             </div>
           </div>
           <div
-            className="flex items-center gap-2.5 px-2 py-1 border-l"
+            className="flex items-center gap-2.5 px-2 py-1 sm:border-l"
             style={{ borderColor: 'var(--border)' }}
           >
             <TrendingUp size={14} style={{ color: 'var(--warn)' }} />
@@ -360,6 +395,46 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
               </div>
             </div>
           </div>
+          <div
+            className="flex items-center gap-2.5 px-2 py-1 sm:border-l"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            <Wallet size={14} style={{ color: 'var(--gold2)' }} />
+            <div>
+              <div className="text-sm font-bold tabular-nums" style={{ color: 'var(--gold2)' }}>
+                {totalBoostedRwf.toLocaleString()} RWF
+              </div>
+              <div className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                MoMo boosted
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Creator Fulfillment Callout (Closed-Loop Requests -> Upload) */}
+        <div
+          data-testid="requests-creator-callout"
+          className="mb-6 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          style={{
+            background: 'var(--accent-bg)',
+            border: '1px solid var(--accent-border)',
+          }}
+        >
+          <div className="flex items-start gap-2.5 min-w-0">
+            <Upload size={16} className="shrink-0 mt-0.5" style={{ color: 'var(--gold2)' }} />
+            <div className="text-xs leading-relaxed" style={{ color: 'var(--text2)' }}>
+              <strong style={{ color: 'var(--text)' }}>Have a movie viewers want?</strong> Click{' '}
+              <strong style={{ color: 'var(--gold2)' }}>Upload This</strong> on any open request to pre-fill the upload form — earn 50% of viewer tips + 250 RWF per 1,000 views.
+            </div>
+          </div>
+          <Link
+            href="/submit"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0"
+            style={{ background: 'var(--gold)', color: 'var(--accent-ink)' }}
+          >
+            <Upload size={13} />
+            <span>Open Upload Studio</span>
+          </Link>
         </div>
 
         {/* Request Form */}
@@ -624,14 +699,104 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
           </div>
         </motion.form>
 
-        {/* Live Filter Bar */}
+        {/* Advanced Filter, Status & Sort Bar */}
         <div className="space-y-3 mb-5">
-          <SearchBar
-            value={query}
-            onChange={setQuery}
-            onClear={() => setQuery('')}
-            placeholder="Filter live requests by title, language, or requester..."
-          />
+          <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+            <div className="flex-1 min-w-0">
+              <SearchBar
+                value={query}
+                onChange={setQuery}
+                onClear={() => setQuery('')}
+                placeholder="Filter by title, interpreter note, language, or requester..."
+              />
+            </div>
+            <select
+              aria-label="Sort requests"
+              data-testid="requests-sort-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="input-dark px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer shrink-0"
+            >
+              <option value="wanted">Sort: Most Wanted</option>
+              <option value="votes">Sort: Most Voted</option>
+              <option value="boosted">Sort: Top Boosted</option>
+              <option value="newest">Sort: Newest</option>
+            </select>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* Status tabs */}
+            <div
+              role="tablist"
+              aria-label="Request status"
+              className="inline-flex items-center gap-1 p-1 rounded-xl"
+              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
+            >
+              {[
+                { id: 'open', label: `Open (${pending.length})` },
+                { id: 'fulfilled', label: `Added (${fulfilled.length})` },
+                { id: 'all', label: `All (${pending.length + fulfilled.length})` },
+              ].map((tab) => {
+                const active = statusFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    data-testid={`requests-status-${tab.id}`}
+                    onClick={() => setStatusFilter(tab.id)}
+                    className="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap"
+                    style={
+                      active
+                        ? { background: 'var(--gold)', color: 'var(--accent-ink)' }
+                        : { background: 'transparent', color: 'var(--text2)' }
+                    }
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Demand quick filters */}
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Demand filter">
+              {[
+                { id: 'all', label: 'Any Demand' },
+                { id: 'boosted', label: 'Boosted' },
+                { id: 'noted', label: 'With Note' },
+                { id: 'pending_upload', label: 'Pending Review' },
+              ].map((chip) => {
+                const active = demandFilter === chip.id;
+                return (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    aria-pressed={active}
+                    data-testid={`requests-demand-${chip.id}`}
+                    onClick={() => setDemandFilter(chip.id)}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer"
+                    style={
+                      active
+                        ? {
+                            background: 'var(--accent-bg)',
+                            border: '1px solid var(--gold)',
+                            color: 'var(--gold2)',
+                          }
+                        : {
+                            background: 'var(--bg-ghost)',
+                            border: '1px solid var(--border)',
+                            color: 'var(--muted)',
+                          }
+                    }
+                  >
+                    {chip.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter requests by media type">
               {['All', ...REQUEST_TYPES].map((tp) => {
@@ -663,13 +828,13 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
               })}
             </div>
             <span className="text-xs tabular-nums" style={{ color: 'var(--muted)' }}>
-              {pending.length} open request{pending.length === 1 ? '' : 's'}
+              {visiblePending.length} open request{visiblePending.length === 1 ? '' : 's'}
             </span>
           </div>
         </div>
 
         {/* Pending Live Requests */}
-        {pending.length === 0 ? (
+        {statusFilter !== 'fulfilled' && visiblePending.length === 0 ? (
           <div
             className="text-center py-14 rounded-2xl mb-8"
             style={{
@@ -688,7 +853,7 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
               <Inbox size={22} />
             </div>
             <p className="text-sm font-medium" style={{ color: 'var(--text)' }}>
-              {query || typeFilter !== 'All'
+              {query || typeFilter !== 'All' || demandFilter !== 'all'
                 ? 'No open requests match your filter'
                 : 'No pending requests yet'}
             </p>
@@ -696,10 +861,12 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
               Submit a movie or series above to add it to the live queue.
             </p>
           </div>
-        ) : (
+        ) : visiblePending.length > 0 ? (
           <div data-testid="pending-requests-list" className="space-y-2.5 mb-8">
-            {pending.map((r) => {
+            {visiblePending.map((r) => {
               const isHighlighted = highlightedId === r.id;
+              const funding = getRequestFundingProgress(r);
+              const fulfillUrl = buildFulfillUploadUrl(r);
               return (
                 <div
                   key={r.id}
@@ -817,12 +984,84 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
                         {r.note}
                       </p>
                     )}
+
+                    {/* Real MoMo Boost Progress Bar */}
+                    {funding.hasBoost && (
+                      <div className="mt-2.5 space-y-1 max-w-sm">
+                        <div className="flex items-center justify-between text-[11px] tabular-nums">
+                          <span style={{ color: 'var(--gold2)' }} className="font-semibold">
+                            {funding.funded.toLocaleString()} RWF boosted
+                          </span>
+                          <span style={{ color: 'var(--muted)' }}>
+                            goal {funding.goal.toLocaleString()} RWF ({funding.pct}%)
+                          </span>
+                        </div>
+                        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--bg-ghost)' }}>
+                          <div
+                            className="h-full rounded-full"
+                            style={{ width: `${funding.pct}%`, background: 'var(--gold)' }}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Closed-loop fulfillment actions */}
+                    <div className="mt-3 pt-2.5 flex flex-wrap items-center justify-between gap-2" style={{ borderTop: '1px solid var(--border-subtle)' }}>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {r.pending_upload ? (
+                          <span
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold"
+                            style={{ color: 'var(--warn)' }}
+                          >
+                            <Clock size={12} /> Upload Pending Admin Review
+                          </span>
+                        ) : (
+                          <Link
+                            href={fulfillUrl}
+                            data-testid={`fulfill-request-${r.id}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-transform hover:-translate-y-0.5"
+                            style={{
+                              background: 'var(--accent-bg)',
+                              border: '1px solid var(--accent-border)',
+                              color: 'var(--gold2)',
+                            }}
+                          >
+                            <Upload size={12} />
+                            <span>Upload This</span>
+                          </Link>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleShareRequest(r)}
+                        data-testid={`share-request-${r.id}`}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium cursor-pointer"
+                        style={{
+                          background: 'var(--bg-ghost)',
+                          border: '1px solid var(--border)',
+                          color: 'var(--muted)',
+                        }}
+                      >
+                        {copiedId === r.id ? (
+                          <>
+                            <Check size={11} style={{ color: 'var(--green)' }} />
+                            <span style={{ color: 'var(--green)' }}>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Share2 size={11} />
+                            <span>Share</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
             })}
           </div>
-        )}
+        ) : null}
 
         {/* Donate / Boost Modal */}
         <AnimatePresence>
@@ -976,7 +1215,7 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
         </div>
 
         {/* Fulfilled section */}
-        {fulfilled.length > 0 && (
+        {visibleFulfilled.length > 0 && (
           <div>
             <div className="flex items-center gap-3 mb-4">
               <CheckCircle2 size={14} style={{ color: 'var(--green)' }} />
@@ -984,12 +1223,12 @@ export default function Requests({ requests: initial, updatedAt: initialUpdatedA
                 className="text-xs font-semibold uppercase tracking-wider"
                 style={{ color: 'var(--green)' }}
               >
-                Already Added ({fulfilled.length})
+                Already Added ({visibleFulfilled.length})
               </span>
               <div className="flex-1" style={{ borderBottom: '1px solid var(--border)' }} />
             </div>
             <div className="space-y-2">
-              {fulfilled.map((r) => (
+              {visibleFulfilled.map((r) => (
                 <div
                   key={r.id}
                   className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl"

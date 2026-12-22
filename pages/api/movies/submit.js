@@ -95,7 +95,26 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: error.message });
     }
 
-    return res.status(201).json({ success: true, movie: data });
+    let linkedRequest = null;
+    const rawRequestId = typeof body.request_id === 'string' || typeof body.request_id === 'number'
+      ? String(body.request_id).trim()
+      : '';
+    if (rawRequestId) {
+      try {
+        const { data: reqRow } = await supabaseAdmin
+          .from('requests')
+          .select('id, title, fulfilled')
+          .eq('id', rawRequestId)
+          .maybeSingle();
+        if (reqRow && !reqRow.fulfilled) {
+          linkedRequest = { id: reqRow.id, title: reqRow.title };
+        }
+      } catch {
+        // Optional lookup failure never blocks movie submission
+      }
+    }
+
+    return res.status(201).json({ success: true, movie: data, linkedRequest });
   } catch {
     return res.status(500).json({ error: 'Internal server error' });
   }

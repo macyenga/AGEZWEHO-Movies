@@ -27,6 +27,7 @@ import {
   sanitizeSubtitleFilename,
 } from '../lib/subtitles';
 import AnimatedThumbnail from './AnimatedThumbnail';
+import { slugifyInterpreterName } from '../lib/interpreters';
 
 function triggerClientSrtDownload(content, filename) {
   const blob = new Blob([content], { type: 'application/x-subrip;charset=utf-8' });
@@ -291,11 +292,31 @@ export default function MovieCard({ movie }) {
                 </>
               )}
             </div>
-            {movie.uploaded_by && (
-              <div className="mt-1 text-[10px] truncate" style={{ color: 'var(--muted)' }}>
-                {t.card.byPrefix} {movie.uploaded_by}
-              </div>
-            )}
+            {movie.uploaded_by && (() => {
+              const uploaderSlug = slugifyInterpreterName(movie.uploaded_by);
+              if (!uploaderSlug) {
+                return (
+                  <div className="mt-1 text-[10px] truncate" style={{ color: 'var(--muted)' }}>
+                    {t.card.byPrefix} {movie.uploaded_by}
+                  </div>
+                );
+              }
+              return (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    router.push(`/interpreters/${uploaderSlug}`);
+                  }}
+                  className="mt-1 text-[10px] truncate text-left hover:underline cursor-pointer block max-w-full"
+                  style={{ color: 'var(--gold2)' }}
+                  title={`View ${movie.uploaded_by}'s interpreter profile`}
+                >
+                  {t.card.byPrefix} {movie.uploaded_by}
+                </button>
+              );
+            })()}
           </div>
         </Link>
 

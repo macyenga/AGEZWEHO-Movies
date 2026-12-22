@@ -53,19 +53,18 @@ export default function Navbar() {
 
   const primaryLinks = [
     { href: '/', label: t.nav.explore, icon: Home },
-    { href: '/live', label: t.nav.liveTv || 'Live TV', icon: Radio },
+    { href: '/interpreters', label: t.nav.interpreters || 'Interpreters', icon: Mic2 },
     { href: '/subtitles', label: t.nav.subtitles, icon: Subtitles },
-    { href: '/news', label: t.nav.news, icon: Newspaper },
+    { href: '/requests', label: t.nav.requests, icon: Inbox },
   ];
 
   const secondaryLinks = [
-    { href: '/interpreters', label: t.nav.interpreters || 'Interpreters', icon: Mic2 },
-    { href: '/requests', label: t.nav.requests, icon: Inbox },
     { href: '/games', label: t.nav.exclusive, icon: Gamepad2 },
     { href: '/shop', label: t.nav.shop, icon: ShoppingBag },
-    { href: '/submit', label: t.nav.upload, icon: Upload },
     { href: '/earnings', label: t.nav.creatorProgram, icon: Wallet, accent: isLight ? '#15803d' : '#4ade80' },
     { href: '/finder', label: t.nav.finder, icon: Search },
+    { href: '/live', label: t.nav.liveTv || 'Live TV', icon: Radio },
+    { href: '/news', label: t.nav.news, icon: Newspaper },
     { href: '/contact', label: t.nav.contact, icon: Mail },
     { href: '/subscribe', label: t.nav.goPro, icon: Crown, accent: isLight ? '#92400e' : '#fbbf24' },
   ];
@@ -106,7 +105,7 @@ export default function Navbar() {
       <motion.div
         whileHover={{ scale: 1.03, y: -1 }}
         whileTap={{ scale: 0.97 }}
-        className="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all overflow-hidden whitespace-nowrap"
+        className="relative flex items-center gap-1 xl:gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all overflow-hidden whitespace-nowrap"
         style={
           active
             ? {
@@ -150,7 +149,7 @@ export default function Navbar() {
           <Link href="/">
             <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }} className="relative cursor-pointer flex items-center gap-2 mr-1">
               <div
-                className="relative w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
+                className="relative hidden sm:flex w-8 h-8 rounded-xl items-center justify-center flex-shrink-0"
                 style={{
                   background: 'var(--accent-bg)',
                   border: '1px solid var(--accent-border)',
@@ -165,14 +164,14 @@ export default function Navbar() {
                 >
                   AGASOBANUYE<span className="text-[10px] sm:text-[11px] font-semibold" style={{ color: 'var(--gold)' }}>.RW</span>
                 </span>
-                <span className="text-[9px] uppercase tracking-wider leading-none mt-0.5 truncate max-w-[115px]" style={{ color: 'var(--muted)' }}>
+                <span className="hidden 2xl:block text-[9px] uppercase tracking-wider leading-none mt-0.5 truncate max-w-[115px]" style={{ color: 'var(--muted)' }}>
                   {t.nav.brandSubtitle}
                 </span>
               </div>
             </motion.div>
           </Link>
 
-          <div className="hidden lg:flex items-center gap-0.5">
+          <div className="hidden xl:flex items-center gap-0.5">
             {primaryLinks.map(({ href, label, icon }) => navItem(href, label, icon, router.pathname === href))}
 
             {/* Secondary links consolidated in clean More dropdown */}
@@ -185,7 +184,7 @@ export default function Navbar() {
                 data-testid="nav-more-btn"
                 aria-expanded={moreOpen}
                 aria-haspopup="menu"
-                className="relative flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
+                className="relative flex items-center gap-1 px-2 xl:px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
                 style={
                   moreOpen || isMoreActive
                     ? {
@@ -260,15 +259,16 @@ export default function Navbar() {
         </div>
 
         {/* Global Search Bar (Tablet & Desktop) */}
-        <div className="hidden md:block flex-1 min-w-[110px] lg:max-w-[140px] xl:max-w-[175px] 2xl:max-w-[220px] mx-1">
+        <div className="hidden md:block flex-1 min-w-[96px] lg:max-w-[120px] xl:max-w-[175px] 2xl:max-w-[220px] mx-0.5 xl:mx-1">
           <GlobalSearchInput
             inputId="global-search-desktop"
             placeholder={t.search.desktopPlaceholder}
+            enableGlobalShortcut
           />
         </div>
 
         {/* Streamlined Desktop Right Actions */}
-        <div className="hidden lg:flex items-center gap-1.5 flex-shrink-0">
+        <div className="hidden xl:flex items-center gap-1.5 flex-shrink-0">
           <button
             type="button"
             onClick={toggleTheme}
@@ -295,12 +295,36 @@ export default function Navbar() {
 
           <PWAInstallButton variant="navbar" />
 
+          <Link
+            href="/submit"
+            data-testid="nav-upload-cta"
+            aria-label={t.nav.upload}
+            title={t.nav.upload}
+            className="inline-flex shrink-0"
+          >
+            <motion.div
+              whileHover={{ scale: 1.03, y: -1 }}
+              whileTap={{ scale: 0.97 }}
+              className="relative flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-xl text-xs font-bold overflow-hidden cursor-pointer whitespace-nowrap shrink-0"
+              style={{
+                background: 'linear-gradient(135deg, var(--gold2), var(--gold))',
+                color: 'var(--accent-ink)',
+                boxShadow: '0 4px 14px rgba(201,168,76,0.2)',
+              }}
+            >
+              <Upload size={13} aria-hidden="true" />
+              <span className="tracking-wide">{t.nav.upload}</span>
+            </motion.div>
+          </Link>
+
           <motion.button
             type="button"
             onClick={() => openDonate()}
+            aria-label={t.nav.donate}
+            title={t.nav.donate}
             whileHover={{ scale: 1.03, y: -1 }}
             whileTap={{ scale: 0.97 }}
-            className="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold overflow-hidden cursor-pointer whitespace-nowrap shrink-0"
+            className="relative flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-xl text-xs font-semibold overflow-hidden cursor-pointer whitespace-nowrap shrink-0"
             style={{
               color: 'var(--gold2)',
               background: 'var(--accent-bg)',
@@ -308,7 +332,7 @@ export default function Navbar() {
             }}
           >
             <HeartHandshake size={13} style={{ color: 'var(--gold)' }} />
-            <span className="tracking-wide">{t.nav.donate}</span>
+            <span className="hidden 2xl:inline tracking-wide">{t.nav.donate}</span>
           </motion.button>
 
           <Link href="/collection" aria-label={t.nav.watchlist} title={t.nav.watchlist}>
@@ -390,7 +414,26 @@ export default function Navbar() {
         </div>
 
         {/* Mobile / Tablet controls */}
-        <div className="flex lg:hidden items-center gap-1.5 flex-shrink-0">
+        <div className="flex xl:hidden items-center gap-1 sm:gap-1.5 flex-shrink-0">
+          <Link
+            href="/submit"
+            data-testid="mobile-upload-cta"
+            aria-label={t.nav.upload}
+            title={t.nav.upload}
+            className="inline-flex shrink-0"
+          >
+            <div
+              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold whitespace-nowrap"
+              style={{
+                background: 'linear-gradient(135deg, var(--gold2), var(--gold))',
+                color: 'var(--accent-ink)',
+              }}
+            >
+              <Upload size={13} aria-hidden="true" />
+              <span className="hidden sm:inline">{t.nav.upload}</span>
+            </div>
+          </Link>
+
           <button
             type="button"
             onClick={toggleTheme}
@@ -467,7 +510,7 @@ export default function Navbar() {
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            className="absolute top-full left-0 right-0 lg:hidden"
+            className="absolute top-full left-0 right-0 xl:hidden"
             style={{
               background: 'var(--bg-dropdown)',
               borderBottom: '1px solid var(--border)',
@@ -496,6 +539,19 @@ export default function Navbar() {
                   <span style={{ color: 'var(--gold2)' }}>{isLight ? 'Switch Dark' : 'Switch Light'}</span>
                 </button>
               </div>
+              <Link href="/submit" onClick={() => setMobileOpen(false)} data-testid="drawer-upload-cta">
+                <motion.div
+                  whileTap={{ scale: 0.97 }}
+                  className="flex items-center justify-center gap-2 px-4 py-3 mb-2 rounded-xl text-sm font-bold cursor-pointer"
+                  style={{
+                    background: 'linear-gradient(135deg, var(--gold2), var(--gold))',
+                    color: 'var(--accent-ink)',
+                  }}
+                >
+                  <Upload size={16} aria-hidden="true" />
+                  <span>{t.nav.upload} &amp; Earn</span>
+                </motion.div>
+              </Link>
               {allDrawerLinks.map(({ href, label, icon: Icon, accent }) => {
                 const active = router.pathname === href;
                 return (

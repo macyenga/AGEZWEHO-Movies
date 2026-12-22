@@ -73,7 +73,6 @@ export default function Document() {
         "name": "Agasobanuye.rw",
         "url": "https://agasobanuye.rw",
         "sameAs": [
-          "https://t.me/+250789690247",
           "https://t.me/+n3etNnm3RxI5NGZl",
           "https://www.instagram.com/agasobanuye.rw/",
           "https://www.tiktok.com/@agasobanuye.rw",
@@ -81,9 +80,9 @@ export default function Document() {
         ],
         "contactPoint": {
           "@type": "ContactPoint",
-          "telephone": "+250789690247",
           "contactType": "customer support",
-          "url": "https://t.me/+250789690247",
+          "email": "macyenga@gmail.com",
+          "url": "https://t.me/+n3etNnm3RxI5NGZl",
           "areaServed": "Worldwide",
           "availableLanguage": ["Kinyarwanda", "English", "French", "Swahili", "Kirundi"]
         }

@@ -7,6 +7,7 @@ import MovieCard from '../components/MovieCard';
 import { MovieGridSkeleton } from '../components/MovieSkeleton';
 import AdBanner, { NativeBanner } from '../components/ads/AdBanner';
 import SupportCTA from '../components/SupportCTA';
+import UploadCreatorCTA from '../components/UploadCreatorCTA';
 import NewsletterSignup from '../components/NewsletterSignup';
 import RecommendedForYou from '../components/RecommendedForYou';
 import ComingSoonSection from '../components/ComingSoonSection';
@@ -15,17 +16,21 @@ import InterpretersSpotlightSection from '../components/InterpretersSpotlightSec
 import TrendingSearches from '../components/TrendingSearches';
 import CategoryFilterBar from '../components/CategoryFilterBar';
 import MovieSearchFilter from '../components/MovieSearchFilter';
+import ContinueWatchingShelf from '../components/ContinueWatchingShelf';
+import TonightsPickModal from '../components/TonightsPickModal';
 import { MOVIE_CATEGORIES, filterMovies, getCategoryCounts, getMovieFilterYears } from '../lib/movie-filters';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useCollection } from '../hooks/useCollection';
 import { useTrailer } from '../contexts/TrailerContext';
+import { useCommunityGate } from '../contexts/CommunityGateContext';
 import { getCategoryLabel, getMediaTypeLabel } from '../lib/i18n';
 import { getAllSocialLinks } from '../lib/social-config';
+import { isGroupChatLink } from '../lib/community-gate';
 import {
   Film, Inbox, ChevronLeft, ChevronRight, Download, Send, Heart, Upload,
   Newspaper, ShoppingBag, Sparkles, Star, Play, Eye, Tv, BookOpen, Compass,
   Swords, Theater, Laugh, Zap, Ghost, Rocket, Wand2, Siren, MessageSquare,
-  Bookmark, X, Bell, ArrowUpRight, MessageCircle, Camera, Music2, Globe, AtSign, Subtitles
+  Bookmark, X, Bell, ArrowUpRight, MessageCircle, Camera, Music2, Globe, AtSign, Subtitles, Shuffle
 } from 'lucide-react';
 
 const HERO_SOCIAL_ICONS = {
@@ -111,6 +116,7 @@ function PremiereHeroStage({ movies = [] }) {
   const { language, t } = useLanguage();
   const { toggleWatchlist, isInWatchlist } = useCollection();
   const { openTrailer } = useTrailer();
+  const { openGroupJoin } = useCommunityGate();
 
   const featuredPool = movies.filter((m) => m.featured);
   const premiereList = (featuredPool.length > 0 ? featuredPool : movies).slice(0, 3);
@@ -279,6 +285,16 @@ function PremiereHeroStage({ movies = [] }) {
                     <Download size={12} />
                     <span>{t.spotlight.download}</span>
                   </Link>
+
+                  <Link
+                    href="/submit"
+                    data-testid="hero-upload-cta"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2.5 sm:py-3 text-xs font-semibold whitespace-nowrap transition-colors hover:opacity-100"
+                    style={{ color: '#f5d061' }}
+                  >
+                    <Upload size={12} aria-hidden="true" />
+                    <span>{language === 'rw' ? 'Ohereza & Injiza' : 'Upload & Earn'}</span>
+                  </Link>
                 </div>
 
                 {/* Social Media Row: Telegram first, followed by WhatsApp, Instagram, TikTok, YouTube, Facebook, X */}
@@ -289,6 +305,33 @@ function PremiereHeroStage({ movies = [] }) {
                 >
                   {getAllSocialLinks().map((social) => {
                     const SocialIcon = HERO_SOCIAL_ICONS[social.id] || Send;
+                    if (isGroupChatLink(social)) {
+                      return (
+                        <button
+                          key={social.id}
+                          type="button"
+                          onClick={() =>
+                            openGroupJoin({
+                              id: social.id,
+                              name: social.name,
+                              href: social.href,
+                              platform: social.id,
+                            })
+                          }
+                          data-testid={`hero-social-${social.id}`}
+                          aria-label={social.ariaLabel}
+                          title={social.ariaLabel}
+                          className="inline-flex items-center gap-1.5 py-1 text-xs font-medium whitespace-nowrap cursor-pointer transition-opacity opacity-85 hover:opacity-100"
+                          style={{ color: social.accentColor }}
+                        >
+                          <SocialIcon size={12} aria-hidden="true" />
+                          <span style={{ color: '#d4cfc0' }}>{social.name}</span>
+                          {social.id === 'telegram' && (
+                            <ArrowUpRight size={11} style={{ color: social.accentColor }} aria-hidden="true" />
+                          )}
+                        </button>
+                      );
+                    }
                     return (
                       <a
                         key={social.id}
@@ -303,9 +346,6 @@ function PremiereHeroStage({ movies = [] }) {
                       >
                         <SocialIcon size={12} aria-hidden="true" />
                         <span style={{ color: '#d4cfc0' }}>{social.name}</span>
-                        {social.id === 'telegram' && (
-                          <ArrowUpRight size={11} style={{ color: social.accentColor }} aria-hidden="true" />
-                        )}
                       </a>
                     );
                   })}
@@ -684,6 +724,7 @@ export default function Home({ movies: initial, comingSoon }) {
   const [loading, setLoading] = useState(!initial || initial.length === 0);
   const [newsItems, setNewsItems] = useState([]);
   const [shopItems, setShopItems] = useState([]);
+  const [pickOpen, setPickOpen] = useState(false);
 
   useEffect(() => {
     if (!initial || initial.length === 0) {
@@ -850,6 +891,9 @@ export default function Home({ movies: initial, comingSoon }) {
         {/* 2. Quiet Editorial Notice Strip */}
         <NoticeBoard />
 
+        {/* 2b. Continue Watching Shelf (hidden until viewer opens a title) */}
+        <ContinueWatchingShelf />
+
         {/* 3. Architectural Ranked Trending Showcase */}
         <TrendingNowSection movies={movies} limit={8} />
 
@@ -877,6 +921,22 @@ export default function Home({ movies: initial, comingSoon }) {
               )}
             </div>
             <div className="flex items-center gap-3 shrink-0">
+              {movies.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setPickOpen(true)}
+                  data-testid="home-pick-for-me-btn"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg cursor-pointer whitespace-nowrap shrink-0 transition-colors hover:bg-[var(--bg-ghost-hover)]"
+                  style={{
+                    background: 'var(--bg-ghost)',
+                    border: '1px solid var(--border)',
+                    color: 'var(--text)',
+                  }}
+                >
+                  <Shuffle size={12} style={{ color: GOLD }} />
+                  <span>{language === 'rw' ? 'Hitirwamo' : 'Pick for Me'}</span>
+                </button>
+              )}
               {hasActiveFilters && (
                 <button
                   type="button"
@@ -1069,6 +1129,9 @@ export default function Home({ movies: initial, comingSoon }) {
           )}
         </section>
 
+        {/* Creator Upload Push & Step-by-Step Guidance */}
+        <UploadCreatorCTA />
+
         {/* 6. Curated Collections (Only collections with >= 2 titles) */}
         {CATEGORIES.map((cat) => {
           const catMovies = moviesByType(cat.key);
@@ -1221,6 +1284,12 @@ export default function Home({ movies: initial, comingSoon }) {
           <NativeBanner />
         </div>
       </div>
+
+      <TonightsPickModal
+        open={pickOpen}
+        onClose={() => setPickOpen(false)}
+        movies={movies}
+      />
     </>
   );
 }
