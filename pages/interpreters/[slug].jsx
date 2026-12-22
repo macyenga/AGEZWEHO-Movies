@@ -3,6 +3,7 @@ import Link from 'next/link';
 import SEOHead from '../../components/SEOHead';
 import CinematicBackground from '../../components/CinematicBackground';
 import MovieCard from '../../components/MovieCard';
+import MovieDiscussionAndInterpreterHub from '../../components/MovieDiscussionAndInterpreterHub';
 import { getMovies } from '../../lib/supabase';
 import { useDonate } from '../../contexts/DonateContext';
 import {
@@ -306,6 +307,16 @@ export default function InterpreterHubPage({ profile, movies = [], peers = [], s
             );
           })}
         </section>
+
+        {!profile.isCollectionHub && (
+          <div className="mb-10">
+            <MovieDiscussionAndInterpreterHub
+              interpreterName={profile.name}
+              baseRating={profile.avgRating || null}
+              pageUrl={seo?.canonical || ''}
+            />
+          </div>
+        )}
 
         {/* Catalog Grid with Sorting */}
         <section className="mb-12">

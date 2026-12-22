@@ -26,6 +26,7 @@ import { collectPlayableSources, normalizeSubtitles } from '../../lib/media-prev
 import { buildMovieSeoMetadata, resolveSiteBaseUrl } from '../../lib/movie-seo';
 import { rankUpNextMovies } from '../../lib/watch-experience';
 import { slugifyInterpreterName } from '../../lib/interpreters';
+import MovieDiscussionAndInterpreterHub from '../../components/MovieDiscussionAndInterpreterHub';
 import { useCollection } from '../../hooks/useCollection';
 import { useWatchHistory } from '../../hooks/useWatchHistory';
 import { useDonate } from '../../contexts/DonateContext';
@@ -256,6 +257,14 @@ export default function WatchMoviePage({ movie, upNext = [], siteUrl }) {
                 />
               )}
             </section>
+
+            <MovieDiscussionAndInterpreterHub
+              movieId={movie.id}
+              movieTitle={movie.title}
+              interpreterName={movie.uploaded_by}
+              baseRating={movie.rating}
+              compact
+            />
           </div>
 
           <aside className="lg:col-span-4 space-y-5">

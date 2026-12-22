@@ -26,6 +26,7 @@ import MovieFaqSection from '../../components/MovieFaqSection';
 import WatchProgressBar from '../../components/WatchProgressBar';
 import { useTheme } from '../../contexts/ThemeContext';
 import { slugifyInterpreterName } from '../../lib/interpreters';
+import MovieDiscussionAndInterpreterHub from '../../components/MovieDiscussionAndInterpreterHub';
 import {
   ArrowLeft, Star, Download, ExternalLink, Film, User, Tv2,
   Share2, Copy, Check, Play, Bookmark, HeartHandshake, Wallet,
@@ -929,6 +930,14 @@ export default function MovieDetail({ movie, siteUrl }) {
                 </button>
               </div>
             </section>
+
+            <MovieDiscussionAndInterpreterHub
+              movieId={movie.id}
+              movieTitle={movie.title}
+              interpreterName={movie.uploaded_by}
+              baseRating={movie.rating}
+              pageUrl={pageUrl}
+            />
 
             <MovieFaqSection faqs={movieFaqs} movieTitle={movie.title} />
 
